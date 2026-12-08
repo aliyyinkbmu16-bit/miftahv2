@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sistem Vendor CINDA - Buana Auto Body</title>
+  <!-- Library SheetJS untuk Download Excel (.xlsx) langsung dari Web -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --primary: #1f4e78;
@@ -25,7 +27,7 @@
       font-family: "Segoe UI", Roboto, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
+      line-height: 1.4;
     }
 
     .topbar {
@@ -42,7 +44,7 @@
       z-index: 30;
       box-shadow: 0 2px 8px rgba(0,0,0,.12);
     }
-    .topbar h1 { margin: 0; font-size: 17px; letter-spacing: .2px; }
+    .topbar h1 { margin: 0; font-size: 17px; }
     .topbar .sub { font-size: 12px; opacity: .9; }
 
     .pin-box {
@@ -66,12 +68,7 @@
 
     .container { max-width: 1240px; margin: 16px auto; padding: 0 14px 40px; }
 
-    .nav-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 14px;
-    }
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
     .nav-btn {
       background: var(--card);
       border: 1px solid var(--border);
@@ -81,9 +78,7 @@
       cursor: pointer;
       font-size: 13px;
       font-weight: 600;
-      transition: .15s;
     }
-    .nav-btn:hover { border-color: var(--primary); color: var(--primary); }
     .nav-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     .panel { display: none; }
@@ -103,18 +98,13 @@
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
 
-    .kpi {
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 12px;
-      background: #f8fafc;
-    }
+    .kpi { border: 1px solid var(--border); border-radius: 9px; padding: 12px; background: #f8fafc; }
     .kpi .lbl { font-size: 12px; color: var(--muted); }
     .kpi .val { font-size: 18px; font-weight: 700; margin-top: 4px; color: var(--primary-dark); }
     .kpi .note { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
     label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #334155; }
-    input, select, textarea {
+    input, select {
       width: 100%;
       padding: 8px 10px;
       border: 1px solid #cbd5e1;
@@ -122,11 +112,6 @@
       font-size: 13px;
       font-family: inherit;
       background: #fff;
-    }
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 2px rgba(31,78,120,.14);
     }
 
     .btn {
@@ -141,7 +126,6 @@
       gap: 6px;
     }
     .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-dark); }
     .btn-success { background: var(--accent); color: #fff; }
     .btn-outline { background: #fff; border-color: #cbd5e1; color: var(--text); }
     .btn-warn { background: var(--warn-bg); border-color: #f59e0b; color: #78350f; }
@@ -161,13 +145,7 @@
     .num { text-align: right !important; }
     .center { text-align: center !important; }
 
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-    }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .badge-draft { background: var(--warn-bg); color: var(--warn); }
     .badge-final { background: #dcfce7; color: #166534; }
 
@@ -180,33 +158,38 @@
       padding: 10px 14px;
       border-radius: 8px;
       font-size: 12.5px;
-      box-shadow: 0 4px 14px rgba(0,0,0,.22);
       z-index: 50;
       display: none;
       max-width: 360px;
     }
     .status-bar.show { display: block; }
 
-    /* ================= AREA CETAK (RINCIAN PEKERJAAN & INVOICE) ================= */
+    /* ================= DOKUMEN TERPISAH: RINCIAN & INVOICE (FIT A4) ================= */
     .print-sheet {
       background: #fff;
       color: #000;
       padding: 16px;
       border: 1px solid #94a3b8;
       border-radius: 6px;
-      font-size: 11.5px;
-      margin-top: 12px;
+      font-size: 11px;
+      margin-top: 14px;
+      max-width: 790px;
+      margin-left: auto;
+      margin-right: auto;
     }
     .print-sheet table {
       width: 100%;
       border-collapse: collapse;
+      table-layout: fixed;
       margin-top: 6px;
       margin-bottom: 8px;
+      word-wrap: break-word;
     }
     .print-sheet th, .print-sheet td {
       border: 1px solid #111;
-      padding: 4px 6px;
-      font-size: 11px;
+      padding: 4px 5px;
+      font-size: 10.5px;
+      overflow-wrap: break-word;
     }
     .print-sheet th { background: #e2e8f0; text-align: center; }
     .editable-cell[contenteditable="true"] {
@@ -214,74 +197,42 @@
       outline: 1px dashed #d97706;
       padding: 0 2px;
     }
-    .edit-mode-off .editable-cell {
-      background: transparent !important;
-      outline: none !important;
-    }
+    .edit-mode-off .editable-cell { background: transparent !important; outline: none !important; }
+    .hidden-for-print { display: none !important; }
+    #printReportView { display: none; }
 
     @media print {
-      @page {
-        size: A4 portrait;
-        margin: 8mm;
-      }
+      @page { size: A4 portrait; margin: 8mm; }
       html, body {
-        width: 100%;
-        margin: 0 !important;
+        width: 194mm !important;
+        max-width: 194mm !important;
+        margin: 0 auto !important;
         padding: 0 !important;
         background: #fff !important;
         color: #000 !important;
-        font-size: 10px !important;
+        font-size: 9.5px !important;
       }
-      .topbar, .nav-tabs, .no-print, .status-bar {
+      .topbar, .nav-tabs, .no-print, .status-bar, .hidden-for-print,
+      .form-grid, .actions, .input-card-only {
         display: none !important;
       }
-      .container {
-        max-width: 100% !important;
-        width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
-      }
-      .panel { display: none !important; }
-      .panel.active { display: block !important; }
-      .card {
-        border: none !important;
-        box-shadow: none !important;
-        padding: 0 !important;
-        margin: 0 0 8px 0 !important;
-      }
+      body.report-print-mode .container > .panel { display: none !important; }
+      body.report-print-mode #printReportView { display: block !important; width: 100% !important; max-width: 100% !important; border: none !important; padding: 0 !important; }
+      body:not(.report-print-mode) #printReportView { display: none !important; }
+      .container { max-width: 100% !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
+      .card { border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 0 8px 0 !important; }
       .print-sheet {
         border: none !important;
         border-radius: 0 !important;
         padding: 0 !important;
-        margin: 0 0 12px 0 !important;
-        font-size: 9.5px !important;
-        page-break-inside: avoid;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        font-size: 9px !important;
       }
-      #printBoxInvoice {
-        page-break-before: auto !important;
-        margin-top: 10px !important;
-      }
-      .print-sheet table {
-        margin-top: 4px !important;
-        margin-bottom: 6px !important;
-        page-break-inside: auto;
-      }
-      .print-sheet tr {
-        page-break-inside: avoid;
-        page-break-after: auto;
-      }
-      .print-sheet th, .print-sheet td {
-        padding: 2.5px 4px !important;
-        font-size: 9.5px !important;
-      }
-      .editable-cell, .editable-cell[contenteditable="true"] {
-        background: transparent !important;
-        outline: none !important;
-      }
-      table.data-table th, table.data-table td {
-        padding: 4px 5px !important;
-        font-size: 9.5px !important;
-      }
+      .print-sheet th, .print-sheet td { padding: 2.5px 3px !important; font-size: 8.8px !important; }
+      .editable-cell, .editable-cell[contenteditable="true"] { background: transparent !important; outline: none !important; }
+      table.data-table th, table.data-table td { padding: 4px 5px !important; font-size: 9px !important; }
     }
   </style>
 </head>
@@ -289,7 +240,7 @@
   <div class="topbar">
     <div>
       <h1>VENDOR CINDA — BUANA AUTO BODY</h1>
-      <div class="sub">Sistem Administrasi, Cicilan Rincian &amp; Panel, Gaji 2 Mingguan, Kas/Darurat/Talang &amp; Cetak</div>
+      <div class="sub">Export Excel (.xlsx) Siap Cetak • Rincian &amp; Invoice Terpisah • Input Bertahap • Kas/Darurat/Talang</div>
     </div>
     <div class="pin-box">
       <span>PIN:</span>
@@ -301,8 +252,8 @@
   <div class="container">
     <div class="nav-tabs">
       <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard', this)">Ringkasan &amp; Saldo</button>
-      <button class="nav-btn" data-tab="tagihan" onclick="switchTab('tagihan', this)">Tagihan &amp; Cicil Panel</button>
-      <button class="nav-btn" data-tab="cetak" onclick="switchTab('cetak', this)">Editor &amp; Cetak (Print)</button>
+      <button class="nav-btn" data-tab="tagihan" onclick="switchTab('tagihan', this)">Tagihan &amp; Input Bertahap</button>
+      <button class="nav-btn" data-tab="cetak" onclick="switchTab('cetak', this)">Rincian &amp; Invoice (Excel / Cetak)</button>
       <button class="nav-btn" data-tab="periode" onclick="switchTab('periode', this)">Tambah Periode</button>
       <button class="nav-btn" data-tab="gaji" onclick="switchTab('gaji', this)">Pegawai, Gaji 2 Mgg &amp; Kasbon</button>
       <button class="nav-btn" data-tab="keuangan" onclick="switchTab('keuangan', this)">Kas, Darurat, Talang &amp; %</button>
@@ -313,7 +264,7 @@
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
           <h2 style="margin:0;">Ringkasan 3 Pos Dana (Terpisah Tegas)</h2>
-          <button class="btn btn-sm btn-outline no-print" onclick="window.print()">Cetak Ringkasan Ini</button>
+          <button class="btn btn-sm btn-outline no-print" onclick="printCleanReport('dashboard')">Cetak Rekap Ringkasan</button>
         </div>
         <div class="grid-3" style="margin-top:10px;">
           <div class="kpi">
@@ -337,134 +288,73 @@
       <div class="card">
         <h2>Rekap Tagihan Buana Auto Body, PPh 2%, Beban &amp; Porsi Miftah–Cinda</h2>
         <div class="grid-4">
-          <div class="kpi">
-            <div class="lbl">Total Tagihan Kotor</div>
-            <div class="val" id="kpiKotor">Rp 0</div>
-            <div class="note">Akumulasi seluruh item rincian</div>
-          </div>
-          <div class="kpi">
-            <div class="lbl">Potongan PPh 2%</div>
-            <div class="val" id="kpiPph">Rp 0</div>
-            <div class="note">PPh jasa 2% otomatis</div>
-          </div>
-          <div class="kpi">
-            <div class="lbl">Bersih Setelah PPh 2%</div>
-            <div class="val" id="kpiBersih">Rp 0</div>
-            <div class="note">Nilai tagihan bersih setelah PPh</div>
-          </div>
-          <div class="kpi">
-            <div class="lbl">Estimasi Porsi Miftah &amp; Cinda (<span id="kpiBhPct">10%</span>)</div>
-            <div class="val" id="kpiBhNom">Rp 0</div>
-            <div class="note">Fleksibel sesuai tab Pengaturan / %</div>
-          </div>
+          <div class="kpi"><div class="lbl">Total Tagihan Kotor</div><div class="val" id="kpiKotor">Rp 0</div></div>
+          <div class="kpi"><div class="lbl">Potongan PPh 2%</div><div class="val" id="kpiPph">Rp 0</div></div>
+          <div class="kpi"><div class="lbl">Bersih Setelah PPh 2%</div><div class="val" id="kpiBersih">Rp 0</div></div>
+          <div class="kpi"><div class="lbl">Estimasi Porsi Miftah &amp; Cinda (<span id="kpiBhPct">10%</span>)</div><div class="val" id="kpiBhNom">Rp 0</div></div>
         </div>
       </div>
     </section>
 
-    <!-- 2. TAGIHAN & CICIL PANEL -->
+    <!-- 2. TAGIHAN & INPUT BERTAHAP -->
     <section id="panel-tagihan" class="panel">
-      <div class="card">
-        <h2>Header Tagihan Buana Auto Body (Siklus Tgl 1 &amp; Tgl 15 — Bisa Dicicil)</h2>
+      <div class="card input-card-only">
+        <h2>Header Tagihan Buana Auto Body (Siklus Tgl 1 &amp; Tgl 15 — Bisa Diisi Bertahap)</h2>
         <div class="form-grid">
+          <div><label>ID Tagihan</label><input type="text" id="tagId" value="TAG-202612-01" /></div>
+          <div><label>No. Invoice</label><input type="text" id="tagNoInv" value="INV/01" /></div>
+          <div><label>Tanggal Tagihan</label><input type="date" id="tagTgl" value="2026-12-01" /></div>
           <div>
-            <label>ID Tagihan</label>
-            <input type="text" id="tagId" value="TAG-202612-01" />
-          </div>
-          <div>
-            <label>No. Invoice</label>
-            <input type="text" id="tagNoInv" value="INV/01" />
-          </div>
-          <div>
-            <label>Tanggal Tagihan</label>
-            <input type="date" id="tagTgl" value="2026-12-01" />
-          </div>
-          <div>
-            <label>Pilih / Isi Periode Tagihan</label>
+            <label>Periode Tagihan</label>
             <input type="text" id="tagPeriode" list="listPeriodeTagihan" value="02/02 November 2026" />
             <datalist id="listPeriodeTagihan"></datalist>
           </div>
           <div>
             <label>Siklus Tagihan</label>
-            <select id="tagSiklus">
-              <option value="Tgl 1">Tgl 1</option>
-              <option value="Tgl 15">Tgl 15</option>
-            </select>
+            <select id="tagSiklus"><option value="Tgl 1">Tgl 1</option><option value="Tgl 15">Tgl 15</option></select>
           </div>
           <div>
-            <label>Status Pengisian (Cicil / Final)</label>
+            <label>Status Pengisian</label>
             <select id="tagStatusInput">
-              <option value="Draft">Draft (Cicilan — Bisa Ditambah)</option>
-              <option value="Final">Final (Siap Kirim / Cetak)</option>
+              <option value="Draft">Draft (Masih Bisa Ditambah Bertahap)</option>
+              <option value="Final">Final (Siap Export Excel / Cetak)</option>
             </select>
           </div>
         </div>
         <div style="margin-top:10px;">
           <label>Catatan Tagihan</label>
-          <input type="text" id="tagKet" placeholder="Contoh: Cicilan input unit tahap 1 sebelum tagihan tanggal 1" />
+          <input type="text" id="tagKet" placeholder="Contoh: Input bertahap unit tahap 1" />
         </div>
       </div>
 
       <div class="card">
-        <h3>Rincian Item Pekerjaan &amp; Panel per Unit (Bisa Tambah Panel / Unit Kapan Saja)</h3>
-        <div class="form-grid" style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid var(--border);">
-          <div>
-            <label>No. Unit</label>
-            <input type="number" id="itmNoUnit" value="1" min="1" />
-          </div>
-          <div>
-            <label>UNIT (Kendaraan)</label>
-            <input type="text" id="itmUnit" placeholder="Contoh: CALYA / AVANZA / ZENIX" />
-          </div>
-          <div>
-            <label>NO POLISI</label>
-            <input type="text" id="itmNopol" placeholder="Contoh: T 1401 XY" />
-          </div>
-          <div>
-            <label>ORDER</label>
-            <input type="text" id="itmOrder" placeholder="Contoh: MNC / DSO SETIABUDHI" />
-          </div>
-          <div>
-            <label>No. ITEM</label>
-            <input type="number" id="itmNoItem" value="1" min="1" />
-          </div>
-          <div>
-            <label>PEKERJAAN</label>
-            <input type="text" id="itmKerjaan" placeholder="Contoh: KC BUMPER DEPAN" />
-          </div>
-          <div>
-            <label>PANEL (Bisa Desimal: 0.25, 0.5, 1, 1.5)</label>
-            <input type="number" id="itmPanel" step="0.01" value="1" oninput="previewItemSub()" />
-          </div>
-          <div>
-            <label>HARGA JASA / PANEL (RP)</label>
-            <input type="number" id="itmHarga" value="155000" oninput="previewItemSub()" />
-          </div>
-          <div>
-            <label>Subtotal Baris (Rp)</label>
-            <input type="text" id="itmSubPreview" value="155.000" readonly />
-          </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <h3 style="margin:0;">Rincian Item Pekerjaan &amp; Panel per Unit</h3>
+          <button class="btn btn-sm btn-outline no-print" onclick="printCleanReport('tagihan')">Cetak Rekap Tagihan</button>
+        </div>
+        <div class="form-grid" style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid var(--border); margin-top:10px;">
+          <div><label>No. Unit</label><input type="number" id="itmNoUnit" value="1" min="1" /></div>
+          <div><label>UNIT</label><input type="text" id="itmUnit" placeholder="CALYA / AVANZA / ZENIX" /></div>
+          <div><label>NO POLISI</label><input type="text" id="itmNopol" placeholder="T 1401 XY" /></div>
+          <div><label>ORDER</label><input type="text" id="itmOrder" placeholder="MNC / DSO SETIABUDHI" /></div>
+          <div><label>No. ITEM</label><input type="number" id="itmNoItem" value="1" min="1" /></div>
+          <div><label>PEKERJAAN</label><input type="text" id="itmKerjaan" placeholder="KC BUMPER DEPAN" /></div>
+          <div><label>PANEL (0.13, 0.25, 0.5, 1, 2)</label><input type="number" id="itmPanel" step="0.01" value="1" oninput="previewItemSub()" /></div>
+          <div><label>HARGA JASA / PANEL (RP)</label><input type="number" id="itmHarga" value="155000" oninput="previewItemSub()" /></div>
+          <div><label>Subtotal Baris (Rp)</label><input type="text" id="itmSubPreview" value="155.000" readonly /></div>
         </div>
         <div class="actions">
-          <button class="btn btn-outline" onclick="addDraftItemRow()">+ Tambah ke Daftar Item Cicilan</button>
-          <button class="btn btn-primary" onclick="submitTagihanCicilan(false)">Simpan Cicilan (Draft)</button>
-          <button class="btn btn-success" onclick="submitTagihanCicilan(true)">Simpan &amp; Sinkronkan ke Lembar Cetak</button>
-          <button class="btn btn-outline" onclick="window.print()">Cetak Daftar Ini</button>
+          <button class="btn btn-outline" onclick="addDraftItemRow()">+ Tambah Item ke Daftar</button>
+          <button class="btn btn-primary" onclick="submitTagihanCicilan(false)">Simpan Draft Bertahap</button>
+          <button class="btn btn-success" onclick="submitTagihanCicilan(true)">Simpan &amp; Buka Halaman Export/Cetak</button>
         </div>
 
         <div class="table-wrap">
           <table class="data-table">
             <thead>
               <tr>
-                <th>No Unit</th>
-                <th>UNIT</th>
-                <th>NO POLISI</th>
-                <th>ORDER</th>
-                <th>Item</th>
-                <th>PEKERJAAN</th>
-                <th class="num">PANEL</th>
-                <th class="num">Harga/Panel</th>
-                <th class="num">Subtotal</th>
-                <th class="center">Aksi</th>
+                <th>No Unit</th><th>UNIT</th><th>NO POLISI</th><th>ORDER</th><th>Item</th><th>PEKERJAAN</th>
+                <th class="num">PANEL</th><th class="num">Harga/Panel</th><th class="num">Subtotal</th><th class="center no-print">Aksi</th>
               </tr>
             </thead>
             <tbody id="draftItemsBody"></tbody>
@@ -479,21 +369,13 @@
       </div>
 
       <div class="card">
-        <h3>Daftar Tagihan Tersimpan (Klik "Muat" untuk Melanjutkan Cicilan atau "Cetak")</h3>
+        <h3>Daftar Tagihan Tersimpan</h3>
         <div class="table-wrap">
           <table class="data-table">
             <thead>
               <tr>
-                <th>ID Tagihan</th>
-                <th>No. Invoice</th>
-                <th>Tanggal</th>
-                <th>Periode</th>
-                <th>Siklus</th>
-                <th>Status Input</th>
-                <th class="num">Panel</th>
-                <th class="num">Bersih PPh 2%</th>
-                <th>Status Cair</th>
-                <th class="center">Aksi</th>
+                <th>ID Tagihan</th><th>No. Invoice</th><th>Tanggal</th><th>Periode</th><th>Siklus</th>
+                <th>Status Input</th><th class="num">Panel</th><th class="num">Bersih PPh 2%</th><th>Status Cair</th><th class="center no-print">Aksi</th>
               </tr>
             </thead>
             <tbody id="tagihanListBody"></tbody>
@@ -502,43 +384,43 @@
       </div>
     </section>
 
-    <!-- 3. EDITOR & CETAK (PRINT) -->
+    <!-- 3. DATA RINCIAN & INVOICE (EXPORT EXCEL + CETAK TERPISAH) -->
     <section id="panel-cetak" class="panel">
       <div class="card no-print">
-        <h2>Editor Halaman Cetak (Rincian Pekerjaan &amp; INVOICE — Siap Print / PDF)</h2>
+        <h2>Export Excel (.xlsx) &amp; Cetak Terpisah (Rincian Pekerjaan / INVOICE)</h2>
         <div class="form-grid">
           <div>
             <label>Pilih Tagihan / Invoice</label>
             <select id="printSelectTagihan" onchange="loadPrintPreviewFromState()"></select>
           </div>
           <div>
-            <label>Jenis Dokumen Ditampilkan</label>
+            <label>Tampilan Layar</label>
             <select id="printDocType" onchange="togglePrintDocView()">
-              <option value="both">Rincian Pekerjaan + INVOICE (Menyatu / Rapi)</option>
-              <option value="rincian">Hanya Rincian Pekerjaan</option>
-              <option value="invoice">Hanya INVOICE</option>
+              <option value="rincian">Data Rincian Pekerjaan Saja</option>
+              <option value="invoice">INVOICE Saja</option>
+              <option value="both">Tampilkan Keduanya di Layar</option>
             </select>
           </div>
           <div>
-            <label>Mode Edit Langsung di Halaman Cetak</label>
+            <label>Edit Teks &amp; Angka Sebelum Export/Cetak</label>
             <select id="printEditToggle" onchange="togglePrintEditable()">
-              <option value="on">Aktif (Bisa Edit Teks/Angka Sebelum Print)</option>
-              <option value="off">Terkunci (Pratinjau Saja)</option>
+              <option value="on">Aktif (Bisa Edit Langsung)</option>
+              <option value="off">Terkunci</option>
             </select>
           </div>
         </div>
 
         <div class="actions">
-          <button class="btn btn-warn" onclick="recalcPrintSheet()">Hitung Ulang PPh 2% &amp; Total Cetak</button>
-          <button class="btn btn-outline" onclick="loadPrintPreviewFromState()">Reset ke Data Database</button>
-          <button class="btn btn-primary" onclick="savePrintOverrideToSheet()">Simpan Hasil Edit ke Sheet Cetak</button>
-          <button class="btn btn-success" onclick="window.print()">Cetak / Simpan PDF (Rapi)</button>
+          <button class="btn btn-success" onclick="exportToExcelXlsx()">Download Excel (.xlsx) — 2 Sheet Siap Print</button>
+          <button class="btn btn-primary" onclick="printSingleDoc('rincian')">Cetak Rincian Saja (Fit A4)</button>
+          <button class="btn btn-primary" onclick="printSingleDoc('invoice')">Cetak INVOICE Saja (Fit A4)</button>
+          <button class="btn btn-warn" onclick="recalcPrintSheet()">Hitung Ulang Total</button>
         </div>
       </div>
 
-      <!-- Dokumen Cetak 1: Rincian Pekerjaan -->
+      <!-- DOKUMEN 1: DATA RINCIAN TAGIHAN PEKERJAAN VENDOR -->
       <div id="printBoxRincian" class="print-sheet">
-        <div style="text-align:center; font-weight:700; font-size:13px; margin-bottom:6px;">
+        <div style="text-align:center; font-weight:700; font-size:12.5px; margin-bottom:6px;">
           DATA RINCIAN TAGIHAN PEKERJAAN VENDOR <span class="editable-cell" id="rpCliName" contenteditable="true">CV. CAHAYA GEMILANG JAYA (BUANA AUTO BODY)</span>
         </div>
         <div><strong>NAMA VENDOR :</strong> <span class="editable-cell" id="rpVndName" contenteditable="true">CINDA</span></div>
@@ -548,6 +430,10 @@
         <div id="rpUnitsContainer"></div>
 
         <table>
+          <colgroup>
+            <col style="width:5%;" /><col style="width:12%;" /><col style="width:14%;" /><col style="width:15%;" />
+            <col style="width:6%;" /><col style="width:24%;" /><col style="width:9%;" /><col style="width:15%;" />
+          </colgroup>
           <tbody>
             <tr>
               <td colspan="6" style="font-weight:700; text-align:center; background:#e2e8f0;">GRAND TOTAL</td>
@@ -579,10 +465,10 @@
         </div>
       </div>
 
-      <!-- Dokumen Cetak 2: INVOICE -->
+      <!-- DOKUMEN 2: INVOICE -->
       <div id="printBoxInvoice" class="print-sheet">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
-          <div>
+          <div style="width:56%;">
             <div class="editable-cell" id="invVndAddr" contenteditable="true">JL Lewi Sisir Teluk Jambe Barat Karawang</div>
             <div>Telepon: <span class="editable-cell" id="invVndTelp" contenteditable="true">08212164018</span></div>
             <div style="margin-top:8px;"><strong>Kepada Yth.</strong></div>
@@ -590,59 +476,50 @@
             <div class="editable-cell" id="invCliAddr1" contenteditable="true">JI. Otto Iskandardinata No. 326 TWk</div>
             <div class="editable-cell" id="invCliAddr2" contenteditable="true">Sukamelang Kabupaten Subang, Jawa Barat 41211</div>
           </div>
-          <div style="min-width:240px; text-align:right;">
-            <div style="font-size:17px; font-weight:800;">INVOICE</div>
+          <div style="width:42%; text-align:right;">
+            <div style="font-size:16px; font-weight:800;">INVOICE</div>
             <div><strong>No:</strong> <span class="editable-cell" id="invNo" contenteditable="true">INV/01</span></div>
             <div><strong>Tanggal:</strong> <span class="editable-cell" id="invTgl" contenteditable="true">01 December 2026</span></div>
             <div style="border:1px solid #111; margin-top:6px;">
               <div style="background:#e2e8f0; font-weight:700; text-align:center; padding:3px; border-bottom:1px solid #111;">JUMLAH YANG HARUS DI BAYAR</div>
-              <div id="invTopBayar" style="font-weight:800; font-size:13px; text-align:center; padding:5px; background:#dcfce7;">Rp 0</div>
+              <div id="invTopBayar" style="font-weight:800; font-size:12.5px; text-align:center; padding:5px; background:#dcfce7;">Rp 0</div>
             </div>
           </div>
         </div>
 
         <table>
+          <colgroup>
+            <col style="width:6%;" /><col style="width:14%;" /><col style="width:16%;" /><col style="width:18%;" />
+            <col style="width:12%;" /><col style="width:17%;" /><col style="width:17%;" />
+          </colgroup>
           <thead>
             <tr>
-              <th>NO</th>
-              <th>UNIT</th>
-              <th>NO POLISI</th>
-              <th>ORDER</th>
-              <th>JUMLAH PANEL</th>
-              <th>HARGA JASA / PANEL (RP)</th>
-              <th>TOTAL</th>
+              <th>NO</th><th>UNIT</th><th>NO POLISI</th><th>ORDER</th>
+              <th>JUMLAH PANEL</th><th>HARGA JASA / PANEL (RP)</th><th>TOTAL</th>
             </tr>
           </thead>
           <tbody id="invSummaryBody"></tbody>
         </table>
 
-        <div style="display:flex; justify-content:space-between; gap:16px; margin-top:8px;">
+        <div style="display:flex; justify-content:space-between; gap:14px; margin-top:8px;">
           <div style="width:52%;">
             <div><strong>Pembayaran harap di Transfer Ke:</strong></div>
             <div>Bank: <strong class="editable-cell" id="invBank" contenteditable="true">Bank Central Asia</strong></div>
             <div>Atas Nama: <strong class="editable-cell" id="invAn" contenteditable="true">Cinda Asep Saepudin</strong></div>
             <div>No. Rek: <strong class="editable-cell" id="invRek" contenteditable="true">5800265543</strong></div>
           </div>
-          <div style="width:45%;">
+          <div style="width:46%;">
             <table>
+              <colgroup><col style="width:55%;" /><col style="width:45%;" /></colgroup>
               <tbody>
-                <tr>
-                  <td style="font-weight:700;">Jumlah Total</td>
-                  <td class="num" style="font-weight:700;" id="invJumlahTotal">0</td>
-                </tr>
-                <tr>
-                  <td style="font-weight:700;">Pph 2%</td>
-                  <td class="num" style="font-weight:700;" id="invPphTotal">0</td>
-                </tr>
-                <tr>
-                  <td style="font-weight:700; background:#e2e8f0;">Total</td>
-                  <td class="num" style="font-weight:700; background:#e2e8f0;" id="invNetTotal">0</td>
-                </tr>
+                <tr><td style="font-weight:700;">Jumlah Total</td><td class="num" style="font-weight:700;" id="invJumlahTotal">0</td></tr>
+                <tr><td style="font-weight:700;">Pph 2%</td><td class="num" style="font-weight:700;" id="invPphTotal">0</td></tr>
+                <tr><td style="font-weight:700; background:#e2e8f0;">Total</td><td class="num" style="font-weight:700; background:#e2e8f0;" id="invNetTotal">0</td></tr>
               </tbody>
             </table>
             <div style="text-align:center; margin-top:8px;">
               <div style="font-weight:700;">TERIMA KASIH</div>
-              <div style="font-size:10px;">[ Meterai Tempel 10000 &amp; Tanda Tangan ]</div>
+              <div style="font-size:9.5px;">[ Meterai Tempel 10000 &amp; Tanda Tangan ]</div>
               <div style="margin-top:26px; font-weight:700;" class="editable-cell" id="invDirName" contenteditable="true">CINDA ASEP SAEPUDIN</div>
               <div style="font-weight:700;">DIREKTUR</div>
             </div>
@@ -655,8 +532,8 @@
     <section id="panel-periode" class="panel">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <h2 style="margin:0;">Tambah Periode Baru (Tagihan Tgl 1 &amp; 15, Gaji 2 Mingguan, atau Bulanan)</h2>
-          <button class="btn btn-sm btn-outline no-print" onclick="window.print()">Cetak Daftar Periode</button>
+          <h2 style="margin:0;">Tambah Periode Baru</h2>
+          <button class="btn btn-sm btn-outline no-print" onclick="printCleanReport('periode')">Cetak Daftar Periode</button>
         </div>
         <div class="form-grid" style="margin-top:10px;">
           <div>
@@ -667,48 +544,20 @@
               <option value="Bulanan (Beban &amp; Bagi Hasil)">Bulanan (Beban &amp; Bagi Hasil)</option>
             </select>
           </div>
-          <div>
-            <label>Nama Periode</label>
-            <input type="text" id="perNama" placeholder="Contoh: Desember 2026 - Tagihan Tgl 15" />
-          </div>
-          <div>
-            <label>Tanggal Mulai</label>
-            <input type="date" id="perMulai" />
-          </div>
-          <div>
-            <label>Tanggal Selesai</label>
-            <input type="date" id="perSelesai" />
-          </div>
+          <div><label>Nama Periode</label><input type="text" id="perNama" placeholder="Desember 2026 - Tagihan Tgl 15" /></div>
+          <div><label>Tanggal Mulai</label><input type="date" id="perMulai" /></div>
+          <div><label>Tanggal Selesai</label><input type="date" id="perSelesai" /></div>
           <div>
             <label>Status Periode</label>
-            <select id="perStatus">
-              <option value="Draft">Draft</option>
-              <option value="Aktif">Aktif</option>
-              <option value="Selesai">Selesai</option>
-            </select>
+            <select id="perStatus"><option value="Draft">Draft</option><option value="Aktif">Aktif</option><option value="Selesai">Selesai</option></select>
           </div>
-          <div>
-            <label>Keterangan</label>
-            <input type="text" id="perKet" placeholder="Catatan siklus periode" />
-          </div>
+          <div><label>Keterangan</label><input type="text" id="perKet" placeholder="Catatan siklus periode" /></div>
         </div>
-        <div class="actions">
-          <button class="btn btn-primary" onclick="submitPeriode()">+ Simpan Periode Baru</button>
-        </div>
+        <div class="actions"><button class="btn btn-primary" onclick="submitPeriode()">+ Simpan Periode Baru</button></div>
 
         <div class="table-wrap">
           <table class="data-table">
-            <thead>
-              <tr>
-                <th>ID Periode</th>
-                <th>Jenis Siklus</th>
-                <th>Nama Periode</th>
-                <th>Mulai</th>
-                <th>Selesai</th>
-                <th>Status</th>
-                <th>Keterangan</th>
-              </tr>
-            </thead>
+            <thead><tr><th>ID Periode</th><th>Jenis Siklus</th><th>Nama Periode</th><th>Mulai</th><th>Selesai</th><th>Status</th><th>Keterangan</th></tr></thead>
             <tbody id="periodeListBody"></tbody>
           </table>
         </div>
@@ -719,143 +568,63 @@
     <section id="panel-gaji" class="panel">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <h2 style="margin:0;">Input Gaji 2 Mingguan (Bulanan &amp; Borongan — Otomatis Tarik Data Pegawai &amp; Potong Kasbon)</h2>
-          <button class="btn btn-sm btn-outline no-print" onclick="window.print()">Cetak Rekap Gaji</button>
+          <h2 style="margin:0;">Gaji 2 Mingguan (Bulanan &amp; Borongan + Potong Kasbon)</h2>
+          <button class="btn btn-sm btn-outline no-print" onclick="printCleanReport('gaji')">Cetak Rekap Gaji &amp; Kasbon</button>
         </div>
         <div class="form-grid" style="margin-top:10px;">
-          <div>
-            <label>Pilih Pegawai (Otomatis Isi Skema &amp; Tarif)</label>
-            <select id="gajSelectPegawai" onchange="onSelectPegawaiGaji()"></select>
-          </div>
-          <div>
-            <label>Nama Pegawai</label>
-            <input type="text" id="gajNama" placeholder="Nama karyawan" />
-          </div>
-          <div>
-            <label>Periode 2 Mingguan</label>
-            <input type="text" id="gajPeriode" list="listPeriodeGaji" placeholder="Contoh: Desember 2026 - Periode 1 (Tgl 1-14)" />
-            <datalist id="listPeriodeGaji"></datalist>
-          </div>
-          <div>
-            <label>Tanggal Bayar</label>
-            <input type="date" id="gajTglBayar" />
-          </div>
-          <div>
-            <label>Skema Gaji</label>
-            <select id="gajSkema" onchange="calcGajiPreview()">
-              <option value="Bulanan">Bulanan</option>
-              <option value="Borongan">Borongan</option>
-            </select>
-          </div>
-          <div>
-            <label>Hari Hadir / Volume Borongan</label>
-            <input type="number" id="gajVol" step="0.01" value="1" oninput="calcGajiPreview()" />
-          </div>
-          <div>
-            <label>Tarif / Gaji Periode (Rp)</label>
-            <input type="number" id="gajTarif" value="1250000" oninput="calcGajiPreview()" />
-          </div>
-          <div>
-            <label>Lembur / Bonus (Rp)</label>
-            <input type="number" id="gajBonus" value="0" oninput="calcGajiPreview()" />
-          </div>
-          <div>
-            <label>Potongan Kasbon (Rp) <span id="gajSisaKasbonHint" style="color:var(--warn);"></span></label>
-            <input type="number" id="gajPotKasbon" value="0" oninput="calcGajiPreview()" />
-          </div>
-          <div>
-            <label>Gaji Bersih Dibayar (Rp)</label>
-            <input type="text" id="gajBersihPreview" value="1.250.000" readonly />
-          </div>
+          <div><label>Pilih Pegawai</label><select id="gajSelectPegawai" onchange="onSelectPegawaiGaji()"></select></div>
+          <div><label>Nama Pegawai</label><input type="text" id="gajNama" /></div>
+          <div><label>Periode 2 Mingguan</label><input type="text" id="gajPeriode" list="listPeriodeGaji" /><datalist id="listPeriodeGaji"></datalist></div>
+          <div><label>Tanggal Bayar</label><input type="date" id="gajTglBayar" /></div>
+          <div><label>Skema Gaji</label><select id="gajSkema" onchange="calcGajiPreview()"><option value="Bulanan">Bulanan</option><option value="Borongan">Borongan</option></select></div>
+          <div><label>Hari Hadir / Volume</label><input type="number" id="gajVol" step="0.01" value="1" oninput="calcGajiPreview()" /></div>
+          <div><label>Tarif / Gaji Periode (Rp)</label><input type="number" id="gajTarif" value="1250000" oninput="calcGajiPreview()" /></div>
+          <div><label>Lembur / Bonus (Rp)</label><input type="number" id="gajBonus" value="0" oninput="calcGajiPreview()" /></div>
+          <div><label>Potongan Kasbon (Rp) <span id="gajSisaKasbonHint" style="color:var(--warn);"></span></label><input type="number" id="gajPotKasbon" value="0" oninput="calcGajiPreview()" /></div>
+          <div><label>Gaji Bersih (Rp)</label><input type="text" id="gajBersihPreview" value="1.250.000" readonly /></div>
         </div>
-        <div class="actions">
-          <button class="btn btn-primary" onclick="submitGaji2Mingguan()">Simpan Gaji 2 Mingguan</button>
-        </div>
+        <div class="actions"><button class="btn btn-primary" onclick="submitGaji2Mingguan()">Simpan Gaji 2 Mingguan</button></div>
 
         <div class="table-wrap">
           <table class="data-table">
-            <thead>
-              <tr>
-                <th>Periode 2 Mingguan</th>
-                <th>Nama Pegawai</th>
-                <th>Skema</th>
-                <th class="num">Vol/Hadir</th>
-                <th class="num">Tarif</th>
-                <th class="num">Kotor</th>
-                <th class="num">Pot. Kasbon</th>
-                <th class="num">Gaji Bersih</th>
-              </tr>
-            </thead>
+            <thead><tr><th>Periode</th><th>Nama Pegawai</th><th>Skema</th><th class="num">Vol/Hadir</th><th class="num">Tarif</th><th class="num">Kotor</th><th class="num">Pot. Kasbon</th><th class="num">Gaji Bersih</th></tr></thead>
             <tbody id="gajiListBody"></tbody>
           </table>
         </div>
       </div>
 
-      <div class="grid-3">
+      <div class="grid-3 input-card-only">
         <div class="card" style="grid-column: span 2;">
           <h3>Catat Kasbon Karyawan Baru</h3>
           <div class="form-grid">
-            <div>
-              <label>Tanggal Kasbon</label>
-              <input type="date" id="ksbTgl" />
-            </div>
-            <div>
-              <label>Nama Pegawai</label>
-              <input type="text" id="ksbNama" list="listNamaPegawai" placeholder="Pilih atau ketik nama" />
-              <datalist id="listNamaPegawai"></datalist>
-            </div>
-            <div>
-              <label>Nominal Kasbon (Rp)</label>
-              <input type="number" id="ksbNominal" value="0" />
-            </div>
-            <div>
-              <label>Keterangan</label>
-              <input type="text" id="ksbKet" placeholder="Keperluan kasbon" />
-            </div>
+            <div><label>Tanggal Kasbon</label><input type="date" id="ksbTgl" /></div>
+            <div><label>Nama Pegawai</label><input type="text" id="ksbNama" list="listNamaPegawai" /><datalist id="listNamaPegawai"></datalist></div>
+            <div><label>Nominal Kasbon (Rp)</label><input type="number" id="ksbNominal" value="0" /></div>
+            <div><label>Keterangan</label><input type="text" id="ksbKet" /></div>
           </div>
-          <div class="actions">
-            <button class="btn btn-warn" onclick="submitKasbon()">+ Simpan Kasbon</button>
-          </div>
+          <div class="actions"><button class="btn btn-warn" onclick="submitKasbon()">+ Simpan Kasbon</button></div>
         </div>
-
         <div class="card">
           <h3>Tambah Pegawai Baru</h3>
           <div class="form-grid">
-            <div>
-              <label>Nama Pegawai</label>
-              <input type="text" id="pegNama" placeholder="Nama lengkap" />
-            </div>
-            <div>
-              <label>Skema</label>
-              <select id="pegSkema">
-                <option value="Bulanan">Bulanan</option>
-                <option value="Borongan">Borongan</option>
-              </select>
-            </div>
-            <div>
-              <label>Tarif Dasar (Rp)</label>
-              <input type="number" id="pegTarif" value="1000000" />
-            </div>
+            <div><label>Nama Pegawai</label><input type="text" id="pegNama" /></div>
+            <div><label>Skema</label><select id="pegSkema"><option value="Bulanan">Bulanan</option><option value="Borongan">Borongan</option></select></div>
+            <div><label>Tarif Dasar (Rp)</label><input type="number" id="pegTarif" value="1000000" /></div>
           </div>
-          <div class="actions">
-            <button class="btn btn-outline" onclick="submitPegawai()">+ Simpan Pegawai</button>
-          </div>
+          <div class="actions"><button class="btn btn-outline" onclick="submitPegawai()">+ Simpan Pegawai</button></div>
         </div>
       </div>
     </section>
 
-    <!-- 6. KAS, DARURAT, TALANG & % BAGI HASIL -->
+    <!-- 6. KAS, DARURAT, TALANG & % -->
     <section id="panel-keuangan" class="panel">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
           <h2 style="margin:0;">Mutasi Kas (Simpanan), Dana Darurat (Human Error / Kaca Pecah) &amp; Dana Talang Cinda</h2>
-          <button class="btn btn-sm btn-outline no-print" onclick="window.print()">Cetak Mutasi Dana</button>
+          <button class="btn btn-sm btn-outline no-print" onclick="printCleanReport('keuangan')">Cetak Rekap Mutasi Dana</button>
         </div>
         <div class="form-grid" style="margin-top:10px;">
-          <div>
-            <label>Tanggal</label>
-            <input type="date" id="kdtTgl" />
-          </div>
+          <div><label>Tanggal</label><input type="date" id="kdtTgl" /></div>
           <div>
             <label>Pos Dana</label>
             <select id="kdtPos" onchange="syncMutasiOptions()">
@@ -864,66 +633,36 @@
               <option value="Dana Talang (Uang Pribadi Cinda)">Dana Talang (Uang Pribadi Cinda)</option>
             </select>
           </div>
-          <div>
-            <label>Jenis Mutasi</label>
-            <select id="kdtJenis">
-              <option value="Masuk">Masuk</option>
-              <option value="Keluar">Keluar</option>
-            </select>
-          </div>
-          <div>
-            <label>Nominal (Rp)</label>
-            <input type="number" id="kdtNominal" value="0" />
-          </div>
-          <div>
-            <label>Pihak Terkait</label>
-            <input type="text" id="kdtPihak" placeholder="Contoh: Cinda / Uang Pribadi Cinda / Teknisi" />
-          </div>
-          <div>
-            <label>Catatan Kejadian / Keterangan</label>
-            <input type="text" id="kdtKet" placeholder="Contoh: Kaca pecah saat pasang / talangan pribadi Cinda" />
-          </div>
+          <div><label>Jenis Mutasi</label><select id="kdtJenis"><option value="Masuk">Masuk</option><option value="Keluar">Keluar</option></select></div>
+          <div><label>Nominal (Rp)</label><input type="number" id="kdtNominal" value="0" /></div>
+          <div><label>Pihak Terkait</label><input type="text" id="kdtPihak" /></div>
+          <div><label>Catatan Kejadian / Keterangan</label><input type="text" id="kdtKet" /></div>
         </div>
-        <div class="actions">
-          <button class="btn btn-primary" onclick="submitKasDaruratTalang()">+ Simpan Transaksi Dana</button>
-        </div>
+        <div class="actions"><button class="btn btn-primary" onclick="submitKasDaruratTalang()">+ Simpan Transaksi Dana</button></div>
 
         <div class="table-wrap">
           <table class="data-table">
-            <thead>
-              <tr>
-                <th>Tanggal</th>
-                <th>Pos Dana</th>
-                <th>Jenis</th>
-                <th class="num">Nominal</th>
-                <th>Pihak</th>
-                <th>Catatan</th>
-              </tr>
-            </thead>
+            <thead><tr><th>Tanggal</th><th>Pos Dana</th><th>Jenis</th><th class="num">Nominal</th><th>Pihak</th><th>Catatan</th></tr></thead>
             <tbody id="kdtListBody"></tbody>
           </table>
         </div>
       </div>
 
-      <div class="grid-3">
+      <div class="grid-3 input-card-only">
         <div class="card">
           <h3>Beban Pasti Per Bulan</h3>
           <div class="form-grid">
             <div><label>Bulan Periode</label><input type="text" id="bebBulan" value="Desember 2026" /></div>
-            <div><label>Nama Beban</label><input type="text" id="bebNama" placeholder="Contoh: Sewa / Listrik / ATK" /></div>
+            <div><label>Nama Beban</label><input type="text" id="bebNama" /></div>
             <div><label>Anggaran (Rp)</label><input type="number" id="bebAnggaran" value="0" /></div>
             <div><label>Realisasi (Rp)</label><input type="number" id="bebRealisasi" value="0" /></div>
           </div>
           <div class="actions"><button class="btn btn-outline" onclick="submitBebanPasti()">+ Simpan Beban Pasti</button></div>
         </div>
-
         <div class="card" style="grid-column: span 2;">
           <h3>Pengaturan Persentase Bagi Hasil Miftah &amp; Cinda (Fleksibel)</h3>
           <div class="form-grid">
-            <div>
-              <label>Persentase (%) — Contoh Awal 10% (Ketik 0.10 untuk 10% atau 10 untuk 10%)</label>
-              <input type="number" step="0.01" id="cfgBhPersen" value="0.10" />
-            </div>
+            <div><label>Persentase (%) — Ketik 0.10 atau 10 untuk 10%</label><input type="number" step="0.01" id="cfgBhPersen" value="0.10" /></div>
             <div>
               <label>Dasar Perhitungan</label>
               <select id="cfgBhDasar">
@@ -931,17 +670,14 @@
                 <option value="Sisa Setelah Gaji &amp; Beban">Sisa Setelah Gaji &amp; Beban</option>
               </select>
             </div>
-            <div>
-              <label>Tarif Standar / Panel (Rp)</label>
-              <input type="number" id="cfgPanelRate" value="155000" />
-            </div>
+            <div><label>Tarif Standar / Panel (Rp)</label><input type="number" id="cfgPanelRate" value="155000" /></div>
           </div>
-          <div class="actions">
-            <button class="btn btn-success" onclick="submitPengaturan()">Simpan Pengaturan % &amp; Tarif</button>
-          </div>
+          <div class="actions"><button class="btn btn-success" onclick="submitPengaturan()">Simpan Pengaturan % &amp; Tarif</button></div>
         </div>
       </div>
     </section>
+
+    <div id="printReportView" class="print-sheet"></div>
   </div>
 
   <div id="statusBar" class="status-bar"></div>
@@ -950,32 +686,18 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbxLu2j4zrCgBC2inJDdZPA1Cj4oVppLDIKentS1wNwtj6_SOWCm8jmgI-zBQy0Ic-l5/exec";
 
     let APP_STATE = {
-      config: {},
-      pegawai: [],
-      periode: [],
-      tagihan: [],
-      items: [],
-      gaji: [],
-      kasbon: [],
-      beban: [],
-      kasMutasi: [],
-      bagiHasil: [],
+      config: {}, pegawai: [], periode: [], tagihan: [], items: [],
+      gaji: [], kasbon: [], beban: [], kasMutasi: [], bagiHasil: [],
       ringkasanSaldo: { kasSimpanan: 0, danaDarurat: 0, piutangTalangCinda: 0 },
       rekapKeuangan: { totalTagihanKotor: 0, totalPph: 0, totalBersihSetelahPph: 0, estimasiPorsiMiftahCinda: 0, bhPersen: 0.1 }
     };
-
     let DRAFT_ITEMS = [];
 
-    function fmtRp(n) {
-      const val = Number(n || 0);
-      return "Rp " + Math.round(val).toLocaleString("id-ID");
-    }
-
+    function fmtRp(n) { return "Rp " + Math.round(Number(n || 0)).toLocaleString("id-ID"); }
     function fmtNum(n) {
       const val = Number(n || 0);
       return Number.isInteger(val) ? val.toLocaleString("id-ID") : val.toLocaleString("id-ID", { maximumFractionDigits: 2 });
     }
-
     function fmtDateClean(val) {
       if (!val) return "";
       const d = new Date(val);
@@ -984,7 +706,6 @@
       }
       return String(val).replace(/T\d{2}:\d{2}:\d{2}(\.\d+)?Z?/i, "");
     }
-
     function notify(msg, isError = false) {
       const el = document.getElementById("statusBar");
       el.textContent = msg;
@@ -993,7 +714,6 @@
       clearTimeout(window.__toastTimer);
       window.__toastTimer = setTimeout(() => el.classList.remove("show"), 4200);
     }
-
     function switchTab(tabName, btnEl) {
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
@@ -1067,14 +787,13 @@
 
       const selPeg = document.getElementById("gajSelectPegawai");
       const dlPeg = document.getElementById("listNamaPegawai");
-      selPeg.innerHTML = `<option value="">-- Pilih Pegawai (Otomatis) --</option>`;
+      selPeg.innerHTML = `<option value="">-- Pilih Pegawai --</option>`;
       dlPeg.innerHTML = "";
       (APP_STATE.pegawai || []).forEach((pg, i) => {
         const o = document.createElement("option");
         o.value = String(i);
         o.textContent = `${pg.Nama_Pegawai} (${pg.Skema_Gaji} - ${fmtRp(pg.Tarif_Dasar_Rp)})`;
         selPeg.appendChild(o);
-
         const doOpt = document.createElement("option");
         doOpt.value = pg.Nama_Pegawai || "";
         dlPeg.appendChild(doOpt);
@@ -1086,21 +805,21 @@
       selPrint.innerHTML = "";
       (APP_STATE.tagihan || []).forEach(t => {
         const badgeClass = String(t.Status_Input).toLowerCase() === "final" ? "badge-final" : "badge-draft";
-        const tglClean = fmtDateClean(t.Tanggal_Tagihan);
         tBody.innerHTML += `
           <tr>
             <td>${t.ID_Tagihan || ""}</td>
             <td><strong>${t.No_Invoice || ""}</strong></td>
-            <td>${tglClean}</td>
+            <td>${fmtDateClean(t.Tanggal_Tagihan)}</td>
             <td>${t.Periode_Tagihan || ""}</td>
             <td>${t.Siklus_Tagihan || ""}</td>
             <td><span class="badge ${badgeClass}">${t.Status_Input || "Draft"}</span></td>
             <td class="num">${fmtNum(t.Total_Panel)}</td>
             <td class="num">${fmtRp(t.Nilai_Bersih_Setelah_PPh_Rp)}</td>
             <td>${t.Status_Cair || "Belum Cair"}</td>
-            <td class="center">
-              <button class="btn btn-sm btn-outline" onclick="loadTagihanForEdit('${t.ID_Tagihan}')">Muat / Cicil</button>
-              <button class="btn btn-sm btn-primary" onclick="openPrintForTagihan('${t.ID_Tagihan}')">Cetak</button>
+            <td class="center no-print">
+              <button class="btn btn-sm btn-outline" onclick="loadTagihanForEdit('${t.ID_Tagihan}')">Muat</button>
+              <button class="btn btn-sm btn-primary" onclick="openPrintForTagihan('${t.ID_Tagihan}', 'rincian')">Rincian</button>
+              <button class="btn btn-sm btn-success" onclick="openPrintForTagihan('${t.ID_Tagihan}', 'invoice')">Invoice</button>
             </td>
           </tr>
         `;
@@ -1113,17 +832,7 @@
       const pBody = document.getElementById("periodeListBody");
       pBody.innerHTML = "";
       (APP_STATE.periode || []).forEach(p => {
-        pBody.innerHTML += `
-          <tr>
-            <td>${p.ID_Periode || ""}</td>
-            <td>${p.Jenis_Siklus || ""}</td>
-            <td>${p.Nama_Periode || ""}</td>
-            <td>${fmtDateClean(p.Tanggal_Mulai)}</td>
-            <td>${fmtDateClean(p.Tanggal_Selesai)}</td>
-            <td>${p.Status_Periode || ""}</td>
-            <td>${p.Keterangan || ""}</td>
-          </tr>
-        `;
+        pBody.innerHTML += `<tr><td>${p.ID_Periode || ""}</td><td>${p.Jenis_Siklus || ""}</td><td>${p.Nama_Periode || ""}</td><td>${fmtDateClean(p.Tanggal_Mulai)}</td><td>${fmtDateClean(p.Tanggal_Selesai)}</td><td>${p.Status_Periode || ""}</td><td>${p.Keterangan || ""}</td></tr>`;
       });
 
       const gBody = document.getElementById("gajiListBody");
@@ -1131,38 +840,205 @@
       (APP_STATE.gaji || []).forEach(g => {
         const kotor = Math.round(Number(g.Hari_Hadir_Atau_Volume || 0) * Number(g.Tarif_Atau_Gaji_Periode_Rp || 0)) + Number(g.Lembur_Atau_Bonus_Rp || 0);
         const pot = Number(g.Potongan_Kasbon_Rp || 0);
-        const bersih = kotor - pot;
-        gBody.innerHTML += `
-          <tr>
-            <td>${g.Periode_2_Mingguan || ""}</td>
-            <td>${g.Nama_Karyawan || ""}</td>
-            <td>${g.Skema_Gaji || ""}</td>
-            <td class="num">${fmtNum(g.Hari_Hadir_Atau_Volume)}</td>
-            <td class="num">${fmtRp(g.Tarif_Atau_Gaji_Periode_Rp)}</td>
-            <td class="num">${fmtRp(kotor)}</td>
-            <td class="num">${fmtRp(pot)}</td>
-            <td class="num"><strong>${fmtRp(bersih)}</strong></td>
-          </tr>
-        `;
+        gBody.innerHTML += `<tr><td>${g.Periode_2_Mingguan || ""}</td><td>${g.Nama_Karyawan || ""}</td><td>${g.Skema_Gaji || ""}</td><td class="num">${fmtNum(g.Hari_Hadir_Atau_Volume)}</td><td class="num">${fmtRp(g.Tarif_Atau_Gaji_Periode_Rp)}</td><td class="num">${fmtRp(kotor)}</td><td class="num">${fmtRp(pot)}</td><td class="num"><strong>${fmtRp(kotor - pot)}</strong></td></tr>`;
       });
 
       const kBody = document.getElementById("kdtListBody");
       kBody.innerHTML = "";
       (APP_STATE.kasMutasi || []).forEach(m => {
-        kBody.innerHTML += `
-          <tr>
-            <td>${fmtDateClean(m.Tanggal)}</td>
-            <td><strong>${m.Pos_Dana || ""}</strong></td>
-            <td>${m.Jenis_Mutasi || ""}</td>
-            <td class="num">${fmtRp(m.Nominal_Rp)}</td>
-            <td>${m.Pihak_Terkait || ""}</td>
-            <td>${m.Catatan_Kejadian_Atau_Keterangan || ""}</td>
-          </tr>
-        `;
+        kBody.innerHTML += `<tr><td>${fmtDateClean(m.Tanggal)}</td><td><strong>${m.Pos_Dana || ""}</strong></td><td>${m.Jenis_Mutasi || ""}</td><td class="num">${fmtRp(m.Nominal_Rp)}</td><td>${m.Pihak_Terkait || ""}</td><td>${m.Catatan_Kejadian_Atau_Keterangan || ""}</td></tr>`;
       });
 
       previewItemSub();
       calcGajiPreview();
+    }
+
+    /* ================= EXPORT EXCEL (.XLSX) 2 SHEET SIAP PRINT ================= */
+    function exportToExcelXlsx() {
+      if (typeof XLSX === "undefined") {
+        notify("Library Excel belum termuat, pastikan internet aktif.", true);
+        return;
+      }
+      recalcPrintSheet();
+      const idTagihan = document.getElementById("printSelectTagihan").value;
+      const h = (APP_STATE.tagihan || []).find(t => String(t.ID_Tagihan) === String(idTagihan)) || {};
+      const items = (APP_STATE.items || []).filter(it => String(it.ID_Tagihan) === String(idTagihan));
+      const cfg = APP_STATE.config || {};
+      const tglStr = fmtDateClean(h.Tanggal_Tagihan);
+      const pphRate = Number(cfg.PPH_RATE || 0.02);
+
+      const wb = XLSX.utils.book_new();
+
+      // --- SHEET 1: RINCIAN PEKERJAAN ---
+      const ws1Data = [
+        [`DATA RINCIAN TAGIHAN PEKERJAAN VENDOR ${cfg.CLI_NAME || "CV. CAHAYA GEMILANG JAYA (BUANA AUTO BODY)"}`],
+        ["NAMA VENDOR", cfg.VND_NAME || "CINDA"],
+        ["PERIODE", h.Periode_Tagihan || ""],
+        ["TANGGAL TAGIHAN", tglStr],
+        []
+      ];
+
+      const groups = [];
+      const map = {};
+      items.forEach(it => {
+        const k = String(it.No_Unit || 1);
+        if (!map[k]) {
+          map[k] = { noUnit: it.No_Unit, unit: it.UNIT || "", nopol: it.NO_POLISI || "", order: it.ORDER || "", rows: [] };
+          groups.push(map[k]);
+        }
+        map[k].rows.push(it);
+      });
+
+      let grandPanel = 0;
+      let grandRp = 0;
+
+      groups.forEach(grp => {
+        ws1Data.push(["NO", "UNIT", "NO POLISI", "ORDER", "ITEM", "PEKERJAAN", "PANEL", "HARGA JASA / PANEL (RP)"]);
+        let subPanel = 0;
+        let subRp = 0;
+        grp.rows.forEach((r, idx) => {
+          const p = Number(r.PANEL || 0);
+          const rate = Number(r.HARGA_JASA_PER_PANEL || cfg.PANEL_RATE || 155000);
+          const lineRp = Math.round(p * rate);
+          subPanel += p;
+          subRp += lineRp;
+          ws1Data.push([
+            idx === 0 ? grp.noUnit : "",
+            idx === 0 ? grp.unit : "",
+            idx === 0 ? grp.nopol : "",
+            idx === 0 ? grp.order : "",
+            r.ITEM || (idx + 1),
+            r.PEKERJAAN || "",
+            p,
+            lineRp
+          ]);
+        });
+        ws1Data.push(["", "", "", "", "", "SUB TOTAL", subPanel, subRp]);
+        ws1Data.push([]);
+        grandPanel += subPanel;
+        grandRp += subRp;
+      });
+
+      const pphVal = Math.round(grandRp * pphRate);
+      const netVal = grandRp - pphVal;
+
+      ws1Data.push(["", "", "", "", "", "GRAND TOTAL", grandPanel, grandRp]);
+      ws1Data.push(["", "", "", "", "", "POTONGAN PPh 2%", "", pphVal]);
+      ws1Data.push(["", "", "", "", "", "TOTAL TAGIHAN SETELAH PPh", "", netVal]);
+      ws1Data.push([]);
+      ws1Data.push(["", "Mengetahui", "", "", "", "Disetujui / Penanggung Jawab"]);
+      ws1Data.push([]);
+      ws1Data.push([]);
+      ws1Data.push(["", `${cfg.PIC_LAP || "Ahmad Miftahul Ilmi"} / Kordinator Lapangan`, "", "", "", `${cfg.PIC_BKL || "Ridwan Budiman"} / Kepala Bengkel`]);
+
+      const ws1 = XLSX.utils.aoa_to_sheet(ws1Data);
+      ws1["!cols"] = [
+        { wch: 6 }, { wch: 14 }, { wch: 16 }, { wch: 18 },
+        { wch: 8 }, { wch: 32 }, { wch: 10 }, { wch: 22 }
+      ];
+      ws1["!pageSetup"] = { paperSize: 9, orientation: "portrait", fitToWidth: 1, fitToHeight: 0 };
+      XLSX.utils.book_append_sheet(wb, ws1, "Rincian_Pekerjaan");
+
+      // --- SHEET 2: INVOICE ---
+      const ws2Data = [
+        [cfg.VND_ADDR || "JL Lewi Sisir Teluk Jambe Barat Karawang", "", "", "", "", "INVOICE"],
+        [`Telepon: ${cfg.VND_TELP || "08212164018"}`, "", "", "", "", "No:", h.No_Invoice || "INV/01"],
+        ["", "", "", "", "", "Tanggal:", tglStr],
+        ["Kepada Yth.", "", "", "", "", "JUMLAH YANG HARUS DI BAYAR", netVal],
+        [cfg.CLI_NAME || "CV. CAHAYA GEMILANG JAYA (BUANA AUTO BODY)"],
+        [cfg.CLI_ADDR_1 || "JI. Otto Iskandardinata No. 326 TWk"],
+        [cfg.CLI_ADDR_2 || "Sukamelang Kabupaten Subang, Jawa Barat 41211"],
+        [],
+        ["NO", "UNIT", "NO POLISI", "ORDER", "JUMLAH PANEL", "HARGA JASA / PANEL (RP)", "TOTAL"]
+      ];
+
+      groups.forEach((grp, idx) => {
+        let subPanel = 0;
+        let subRp = 0;
+        grp.rows.forEach(r => {
+          const p = Number(r.PANEL || 0);
+          const rate = Number(r.HARGA_JASA_PER_PANEL || cfg.PANEL_RATE || 155000);
+          subPanel += p;
+          subRp += Math.round(p * rate);
+        });
+        const unitRate = Number(grp.rows[0]?.HARGA_JASA_PER_PANEL || cfg.PANEL_RATE || 155000);
+        ws2Data.push([idx + 1, grp.unit, grp.nopol, grp.order, subPanel, unitRate, subRp]);
+      });
+
+      ws2Data.push([]);
+      ws2Data.push(["Pembayaran harap di Transfer Ke:", "", "", "", "", "Jumlah Total", grandRp]);
+      ws2Data.push([`Bank: ${cfg.VND_BANK || "Bank Central Asia"}`, "", "", "", "", "Pph 2%", pphVal]);
+      ws2Data.push([`Atas Nama: ${cfg.VND_DIR || "Cinda Asep Saepudin"}`, "", "", "", "", "Total", netVal]);
+      ws2Data.push([`No. Rek: ${cfg.VND_REK || "5800265543"}`, "", "", "", "", "TERIMA KASIH"]);
+      ws2Data.push(["", "", "", "", "", "[ Meterai Tempel 10000 & Tanda Tangan ]"]);
+      ws2Data.push([]);
+      ws2Data.push([]);
+      ws2Data.push(["", "", "", "", "", (cfg.VND_DIR || "CINDA ASEP SAEPUDIN").toUpperCase()]);
+      ws2Data.push(["", "", "", "", "", "DIREKTUR"]);
+
+      const ws2 = XLSX.utils.aoa_to_sheet(ws2Data);
+      ws2["!cols"] = [
+        { wch: 6 }, { wch: 15 }, { wch: 16 }, { wch: 20 },
+        { wch: 15 }, { wch: 22 }, { wch: 18 }
+      ];
+      ws2["!pageSetup"] = { paperSize: 9, orientation: "portrait", fitToWidth: 1, fitToHeight: 1 };
+      XLSX.utils.book_append_sheet(wb, ws2, "INVOICE");
+
+      const safeName = String(h.No_Invoice || idTagihan || "Tagihan_Cinda").replace(/[^a-zA-Z0-9_-]/g, "_");
+      XLSX.writeFile(wb, `${safeName}_Rincian_dan_Invoice.xlsx`);
+      notify("File Excel (.xlsx) berhasil diunduh.");
+    }
+
+    function printCleanReport(sectionKey) {
+      const s = APP_STATE.ringkasanSaldo || {};
+      const r = APP_STATE.rekapKeuangan || {};
+      const nowStr = new Date().toLocaleDateString("id-GB", { day: "2-digit", month: "long", year: "numeric", timeZone: "Asia/Jakarta" });
+      let html = `<div style="text-align:center; font-weight:700; font-size:13px; margin-bottom:4px;">LAPORAN ADMINISTRASI VENDOR CINDA — BUANA AUTO BODY</div>`;
+      html += `<div style="text-align:center; font-size:10px; margin-bottom:10px;">Tanggal Cetak: ${nowStr}</div>`;
+
+      if (sectionKey === "dashboard") {
+        html += `<table><thead><tr><th>Keterangan</th><th class="num">Nilai / Saldo</th></tr></thead><tbody>`;
+        html += `<tr><td>Kas (Saldo Simpanan)</td><td class="num">${fmtRp(s.kasSimpanan)}</td></tr>`;
+        html += `<tr><td>Dana Darurat (Human Error)</td><td class="num">${fmtRp(s.danaDarurat)}</td></tr>`;
+        html += `<tr><td>Dana Talang (Uang Pribadi Cinda)</td><td class="num">${fmtRp(s.piutangTalangCinda)}</td></tr>`;
+        html += `<tr><td>Total Tagihan Kotor</td><td class="num">${fmtRp(r.totalTagihanKotor)}</td></tr>`;
+        html += `<tr><td>Potongan PPh 2%</td><td class="num">${fmtRp(r.totalPph)}</td></tr>`;
+        html += `<tr><td>Bersih Setelah PPh 2%</td><td class="num">${fmtRp(r.totalBersihSetelahPph)}</td></tr>`;
+        html += `<tr><td>Estimasi Porsi Miftah &amp; Cinda</td><td class="num">${fmtRp(r.estimasiPorsiMiftahCinda)}</td></tr>`;
+        html += `</tbody></table>`;
+      } else if (sectionKey === "gaji") {
+        html += `<table><thead><tr><th>Periode</th><th>Nama Karyawan</th><th>Skema</th><th class="num">Vol</th><th class="num">Tarif</th><th class="num">Kotor</th><th class="num">Pot. Kasbon</th><th class="num">Gaji Bersih</th></tr></thead><tbody>`;
+        (APP_STATE.gaji || []).forEach(g => {
+          const kotor = Math.round(Number(g.Hari_Hadir_Atau_Volume || 0) * Number(g.Tarif_Atau_Gaji_Periode_Rp || 0)) + Number(g.Lembur_Atau_Bonus_Rp || 0);
+          const pot = Number(g.Potongan_Kasbon_Rp || 0);
+          html += `<tr><td>${g.Periode_2_Mingguan || ""}</td><td>${g.Nama_Karyawan || ""}</td><td>${g.Skema_Gaji || ""}</td><td class="num">${fmtNum(g.Hari_Hadir_Atau_Volume)}</td><td class="num">${fmtRp(g.Tarif_Atau_Gaji_Periode_Rp)}</td><td class="num">${fmtRp(kotor)}</td><td class="num">${fmtRp(pot)}</td><td class="num">${fmtRp(kotor - pot)}</td></tr>`;
+        });
+        html += `</tbody></table>`;
+      } else if (sectionKey === "keuangan") {
+        html += `<table><thead><tr><th>Tanggal</th><th>Pos Dana</th><th>Jenis</th><th class="num">Nominal</th><th>Pihak</th><th>Catatan</th></tr></thead><tbody>`;
+        (APP_STATE.kasMutasi || []).forEach(m => {
+          html += `<tr><td>${fmtDateClean(m.Tanggal)}</td><td>${m.Pos_Dana || ""}</td><td>${m.Jenis_Mutasi || ""}</td><td class="num">${fmtRp(m.Nominal_Rp)}</td><td>${m.Pihak_Terkait || ""}</td><td>${m.Catatan_Kejadian_Atau_Keterangan || ""}</td></tr>`;
+        });
+        html += `</tbody></table>`;
+      } else if (sectionKey === "periode") {
+        html += `<table><thead><tr><th>ID</th><th>Jenis Siklus</th><th>Nama Periode</th><th>Mulai</th><th>Selesai</th><th>Status</th></tr></thead><tbody>`;
+        (APP_STATE.periode || []).forEach(p => {
+          html += `<tr><td>${p.ID_Periode || ""}</td><td>${p.Jenis_Siklus || ""}</td><td>${p.Nama_Periode || ""}</td><td>${fmtDateClean(p.Tanggal_Mulai)}</td><td>${fmtDateClean(p.Tanggal_Selesai)}</td><td>${p.Status_Periode || ""}</td></tr>`;
+        });
+        html += `</tbody></table>`;
+      } else if (sectionKey === "tagihan") {
+        html += `<table><thead><tr><th>Unit</th><th>Kendaraan</th><th>No Polisi</th><th>Order</th><th>Item</th><th>Pekerjaan</th><th class="num">Panel</th><th class="num">Subtotal</th></tr></thead><tbody>`;
+        DRAFT_ITEMS.forEach(it => {
+          const sub = Math.round(Number(it.PANEL || 0) * Number(it.HARGA_JASA_PER_PANEL || 0));
+          html += `<tr><td class="center">${it.No_Unit}</td><td>${it.UNIT}</td><td>${it.NO_POLISI}</td><td>${it.ORDER}</td><td class="center">${it.ITEM}</td><td>${it.PEKERJAAN}</td><td class="num">${fmtNum(it.PANEL)}</td><td class="num">${fmtRp(sub)}</td></tr>`;
+        });
+        html += `</tbody></table>`;
+      }
+
+      document.getElementById("printReportView").innerHTML = html;
+      document.body.classList.add("report-print-mode");
+      window.print();
+      setTimeout(() => document.body.classList.remove("report-print-mode"), 400);
     }
 
     function previewItemSub() {
@@ -1203,35 +1079,18 @@
       tbody.innerHTML = "";
       let totPanel = 0;
       let totKotor = 0;
-
       DRAFT_ITEMS.forEach((it, idx) => {
         const sub = Math.round(Number(it.PANEL || 0) * Number(it.HARGA_JASA_PER_PANEL || 0));
         totPanel += Number(it.PANEL || 0);
         totKotor += sub;
-        tbody.innerHTML += `
-          <tr>
-            <td class="center">${it.No_Unit}</td>
-            <td>${it.UNIT}</td>
-            <td>${it.NO_POLISI}</td>
-            <td>${it.ORDER}</td>
-            <td class="center">${it.ITEM}</td>
-            <td>${it.PEKERJAAN}</td>
-            <td class="num">${fmtNum(it.PANEL)}</td>
-            <td class="num">${fmtRp(it.HARGA_JASA_PER_PANEL)}</td>
-            <td class="num">${fmtRp(sub)}</td>
-            <td class="center"><button class="btn btn-sm btn-danger" onclick="removeDraftItem(${idx})">Hapus</button></td>
-          </tr>
-        `;
+        tbody.innerHTML += `<tr><td class="center">${it.No_Unit}</td><td>${it.UNIT}</td><td>${it.NO_POLISI}</td><td>${it.ORDER}</td><td class="center">${it.ITEM}</td><td>${it.PEKERJAAN}</td><td class="num">${fmtNum(it.PANEL)}</td><td class="num">${fmtRp(it.HARGA_JASA_PER_PANEL)}</td><td class="num">${fmtRp(sub)}</td><td class="center no-print"><button class="btn btn-sm btn-danger" onclick="removeDraftItem(${idx})">Hapus</button></td></tr>`;
       });
-
       const pphRate = Number((APP_STATE.config && APP_STATE.config.PPH_RATE) || 0.02);
       const pph = Math.round(totKotor * pphRate);
-      const bersih = totKotor - pph;
-
       document.getElementById("sumPanelDraft").textContent = fmtNum(totPanel);
       document.getElementById("sumKotorDraft").textContent = fmtRp(totKotor);
       document.getElementById("sumPphDraft").textContent = "PPh 2%: " + fmtRp(pph);
-      document.getElementById("sumBersihDraft").textContent = fmtRp(bersih);
+      document.getElementById("sumBersihDraft").textContent = fmtRp(totKotor - pph);
     }
 
     function loadTagihanForEdit(idTagihan) {
@@ -1243,25 +1102,18 @@
       document.getElementById("tagSiklus").value = h.Siklus_Tagihan || "Tgl 1";
       document.getElementById("tagStatusInput").value = h.Status_Input || "Draft";
       document.getElementById("tagKet").value = h.Keterangan || "";
-
-      DRAFT_ITEMS = (APP_STATE.items || [])
-        .filter(it => String(it.ID_Tagihan) === String(idTagihan))
-        .map(it => ({
-          ID_Detail: it.ID_Detail,
-          No_Unit: Number(it.No_Unit || 1),
-          UNIT: it.UNIT || "",
-          NO_POLISI: it.NO_POLISI || "",
-          ORDER: it.ORDER || "",
-          ITEM: Number(it.ITEM || 1),
-          PEKERJAAN: it.PEKERJAAN || "",
-          PANEL: Number(it.PANEL || 0),
-          HARGA_JASA_PER_PANEL: Number(it.HARGA_JASA_PER_PANEL || 155000)
-        }));
+      DRAFT_ITEMS = (APP_STATE.items || []).filter(it => String(it.ID_Tagihan) === String(idTagihan)).map(it => ({
+        ID_Detail: it.ID_Detail, No_Unit: Number(it.No_Unit || 1), UNIT: it.UNIT || "",
+        NO_POLISI: it.NO_POLISI || "", ORDER: it.ORDER || "", ITEM: Number(it.ITEM || 1),
+        PEKERJAAN: it.PEKERJAAN || "", PANEL: Number(it.PANEL || 0),
+        HARGA_JASA_PER_PANEL: Number(it.HARGA_JASA_PER_PANEL || 155000)
+      }));
       renderDraftItems();
-      notify("Tagihan " + idTagihan + " dimuat untuk dicicil/diedit.");
+      switchTab("tagihan", document.querySelector('.nav-btn[data-tab="tagihan"]'));
+      notify("Tagihan " + idTagihan + " dimuat.");
     }
 
-    async function submitTagihanCicilan(renderPrint) {
+    async function submitTagihanCicilan(goPrint) {
       const header = {
         ID_Tagihan: document.getElementById("tagId").value.trim(),
         No_Invoice: document.getElementById("tagNoInv").value.trim(),
@@ -1272,13 +1124,18 @@
         Keterangan: document.getElementById("tagKet").value.trim(),
         replaceItems: true
       };
-      await postAction("saveTagihanCicilan", { header, items: DRAFT_ITEMS, renderPrint });
+      await postAction("saveTagihanCicilan", { header, items: DRAFT_ITEMS, renderPrint: goPrint });
+      if (goPrint) {
+        document.getElementById("printSelectTagihan").value = header.ID_Tagihan;
+        switchTab("cetak", document.querySelector('.nav-btn[data-tab="cetak"]'));
+        loadPrintPreviewFromState();
+      }
     }
 
-    function openPrintForTagihan(idTagihan) {
+    function openPrintForTagihan(idTagihan, docMode) {
       document.getElementById("printSelectTagihan").value = idTagihan;
-      const btn = document.querySelector('.nav-btn[data-tab="cetak"]');
-      switchTab("cetak", btn);
+      document.getElementById("printDocType").value = docMode || "rincian";
+      switchTab("cetak", document.querySelector('.nav-btn[data-tab="cetak"]'));
       loadPrintPreviewFromState();
     }
 
@@ -1328,34 +1185,22 @@
         let subPanel = 0;
         let subRp = 0;
         let rowsHtml = "";
-
         grp.rows.forEach((r, rIdx) => {
           const p = Number(r.PANEL || 0);
           const rate = Number(r.HARGA_JASA_PER_PANEL || cfg.PANEL_RATE || 155000);
           const lineRp = Math.round(p * rate);
           subPanel += p;
           subRp += lineRp;
-          rowsHtml += `
-            <tr>
-              <td class="center">${rIdx === 0 ? grp.noUnit : ""}</td>
-              <td>${rIdx === 0 ? grp.unit : ""}</td>
-              <td>${rIdx === 0 ? grp.nopol : ""}</td>
-              <td>${rIdx === 0 ? grp.order : ""}</td>
-              <td class="center">${r.ITEM || (rIdx + 1)}</td>
-              <td class="editable-cell" contenteditable="true">${r.PEKERJAAN || ""}</td>
-              <td class="num editable-cell" contenteditable="true" data-col="panel">${p}</td>
-              <td class="num editable-cell" contenteditable="true" data-col="rate">${rate}</td>
-            </tr>
-          `;
+          rowsHtml += `<tr><td class="center">${rIdx === 0 ? grp.noUnit : ""}</td><td>${rIdx === 0 ? grp.unit : ""}</td><td>${rIdx === 0 ? grp.nopol : ""}</td><td>${rIdx === 0 ? grp.order : ""}</td><td class="center">${r.ITEM || (rIdx + 1)}</td><td class="editable-cell" contenteditable="true">${r.PEKERJAAN || ""}</td><td class="num editable-cell" contenteditable="true" data-col="panel">${p}</td><td class="num editable-cell" contenteditable="true" data-col="rate">${rate}</td></tr>`;
         });
 
         rpCont.innerHTML += `
           <table class="rp-unit-table">
-            <thead>
-              <tr>
-                <th>NO</th><th>UNIT</th><th>NO POLISI</th><th>ORDER</th><th>ITEM</th><th>PEKERJAAN</th><th>PANEL</th><th>HARGA JASA / PANEL (RP)</th>
-              </tr>
-            </thead>
+            <colgroup>
+              <col style="width:5%;" /><col style="width:12%;" /><col style="width:14%;" /><col style="width:15%;" />
+              <col style="width:6%;" /><col style="width:24%;" /><col style="width:9%;" /><col style="width:15%;" />
+            </colgroup>
+            <thead><tr><th>NO</th><th>UNIT</th><th>NO POLISI</th><th>ORDER</th><th>ITEM</th><th>PEKERJAAN</th><th>PANEL</th><th>HARGA JASA / PANEL</th></tr></thead>
             <tbody>
               ${rowsHtml}
               <tr class="rp-sub-row">
@@ -1367,17 +1212,7 @@
           </table>
         `;
 
-        invBody.innerHTML += `
-          <tr>
-            <td class="center">${gIdx + 1}</td>
-            <td>${grp.unit}</td>
-            <td>${grp.nopol}</td>
-            <td>${grp.order}</td>
-            <td class="num inv-row-panel">${fmtNum(subPanel)}</td>
-            <td class="num inv-row-rate">${fmtNum(grp.rows[0]?.HARGA_JASA_PER_PANEL || cfg.PANEL_RATE || 155000)}</td>
-            <td class="num inv-row-total">${fmtNum(subRp)}</td>
-          </tr>
-        `;
+        invBody.innerHTML += `<tr><td class="center">${gIdx + 1}</td><td>${grp.unit}</td><td>${grp.nopol}</td><td>${grp.order}</td><td class="num inv-row-panel">${fmtNum(subPanel)}</td><td class="num inv-row-rate">${fmtNum(grp.rows[0]?.HARGA_JASA_PER_PANEL || cfg.PANEL_RATE || 155000)}</td><td class="num inv-row-total">${fmtNum(subRp)}</td></tr>`;
       });
 
       recalcPrintSheet();
@@ -1389,7 +1224,6 @@
       const pphRate = Number((APP_STATE.config && APP_STATE.config.PPH_RATE) || 0.02);
       let grandPanel = 0;
       let grandRp = 0;
-
       const unitTables = document.querySelectorAll(".rp-unit-table");
       const invRows = document.querySelectorAll("#invSummaryBody tr");
 
@@ -1397,40 +1231,29 @@
         let uPanel = 0;
         let uRp = 0;
         tbl.querySelectorAll("tbody tr:not(.rp-sub-row)").forEach(tr => {
-          const pCell = tr.querySelector('[data-col="panel"]');
-          const rCell = tr.querySelector('[data-col="rate"]');
-          const p = parseFloat(String(pCell?.textContent || "0").replace(/[^0-9.-]/g, "")) || 0;
-          const rate = parseFloat(String(rCell?.textContent || "0").replace(/[^0-9.-]/g, "")) || 0;
+          const p = parseFloat(String(tr.querySelector('[data-col="panel"]')?.textContent || "0").replace(/[^0-9.-]/g, "")) || 0;
+          const rate = parseFloat(String(tr.querySelector('[data-col="rate"]')?.textContent || "0").replace(/[^0-9.-]/g, "")) || 0;
           uPanel += p;
           uRp += Math.round(p * rate);
         });
-
-        const subPanelEl = tbl.querySelector(".rp-sub-panel");
-        const subRpEl = tbl.querySelector(".rp-sub-rp");
-        if (subPanelEl) subPanelEl.textContent = fmtNum(uPanel);
-        if (subRpEl) subRpEl.textContent = fmtNum(uRp);
-
+        if (tbl.querySelector(".rp-sub-panel")) tbl.querySelector(".rp-sub-panel").textContent = fmtNum(uPanel);
+        if (tbl.querySelector(".rp-sub-rp")) tbl.querySelector(".rp-sub-rp").textContent = fmtNum(uRp);
         grandPanel += uPanel;
         grandRp += uRp;
 
         if (invRows[idx]) {
-          const ip = invRows[idx].querySelector(".inv-row-panel");
-          const ir = invRows[idx].querySelector(".inv-row-rate");
-          const it = invRows[idx].querySelector(".inv-row-total");
-          const rateVal = parseFloat(String(ir?.textContent || "0").replace(/[^0-9.-]/g, "")) || 155000;
-          if (ip) ip.textContent = fmtNum(uPanel);
-          if (it) it.textContent = fmtNum(Math.round(uPanel * rateVal));
+          const rateVal = parseFloat(String(invRows[idx].querySelector(".inv-row-rate")?.textContent || "0").replace(/[^0-9.-]/g, "")) || 155000;
+          invRows[idx].querySelector(".inv-row-panel").textContent = fmtNum(uPanel);
+          invRows[idx].querySelector(".inv-row-total").textContent = fmtNum(Math.round(uPanel * rateVal));
         }
       });
 
       const pph = Math.round(grandRp * pphRate);
       const net = grandRp - pph;
-
       document.getElementById("rpGrandPanel").textContent = fmtNum(grandPanel);
       document.getElementById("rpGrandRp").textContent = fmtNum(grandRp);
       document.getElementById("rpPphVal").textContent = fmtNum(pph);
       document.getElementById("rpNetVal").textContent = fmtNum(net);
-
       document.getElementById("invJumlahTotal").textContent = fmtNum(grandRp);
       document.getElementById("invPphTotal").textContent = fmtNum(pph);
       document.getElementById("invNetTotal").textContent = fmtNum(net);
@@ -1441,24 +1264,23 @@
       const on = document.getElementById("printEditToggle").value === "on";
       document.querySelectorAll(".print-sheet").forEach(box => {
         box.classList.toggle("edit-mode-off", !on);
-        box.querySelectorAll('[contenteditable]').forEach(el => {
-          el.setAttribute("contenteditable", on ? "true" : "false");
-        });
+        box.querySelectorAll("[contenteditable]").forEach(el => el.setAttribute("contenteditable", on ? "true" : "false"));
       });
     }
 
     function togglePrintDocView() {
       const mode = document.getElementById("printDocType").value;
-      const boxRp = document.getElementById("printBoxRincian");
-      const boxInv = document.getElementById("printBoxInvoice");
-      boxRp.style.display = (mode === "both" || mode === "rincian") ? "block" : "none";
-      boxInv.style.display = (mode === "both" || mode === "invoice") ? "block" : "none";
+      document.getElementById("printBoxRincian").classList.toggle("hidden-for-print", mode === "invoice");
+      document.getElementById("printBoxInvoice").classList.toggle("hidden-for-print", mode === "rincian");
     }
 
-    async function savePrintOverrideToSheet() {
+    function printSingleDoc(target) {
+      document.body.classList.remove("report-print-mode");
       recalcPrintSheet();
-      const idTagihan = document.getElementById("printSelectTagihan").value;
-      await postAction("renderPrintOnly", { id_tagihan: idTagihan });
+      document.getElementById("printBoxRincian").classList.toggle("hidden-for-print", target === "invoice");
+      document.getElementById("printBoxInvoice").classList.toggle("hidden-for-print", target === "rincian");
+      window.print();
+      setTimeout(() => togglePrintDocView(), 400);
     }
 
     async function submitPeriode() {
@@ -1494,8 +1316,7 @@
       const tarif = Number(document.getElementById("gajTarif").value || 0);
       const bonus = Number(document.getElementById("gajBonus").value || 0);
       const pot = Number(document.getElementById("gajPotKasbon").value || 0);
-      const bersih = Math.round(vol * tarif) + bonus - pot;
-      document.getElementById("gajBersihPreview").value = bersih.toLocaleString("id-ID");
+      document.getElementById("gajBersihPreview").value = (Math.round(vol * tarif) + bonus - pot).toLocaleString("id-ID");
     }
 
     async function submitGaji2Mingguan() {
@@ -1544,11 +1365,9 @@
     function syncMutasiOptions() {
       const pos = document.getElementById("kdtPos").value;
       const sel = document.getElementById("kdtJenis");
-      if (pos === "Dana Talang (Uang Pribadi Cinda)") {
-        sel.innerHTML = `<option value="Talangan Masuk">Talangan Masuk</option><option value="Pengembalian Talang">Pengembalian Talang</option>`;
-      } else {
-        sel.innerHTML = `<option value="Masuk">Masuk</option><option value="Keluar">Keluar</option>`;
-      }
+      sel.innerHTML = pos === "Dana Talang (Uang Pribadi Cinda)"
+        ? `<option value="Talangan Masuk">Talangan Masuk</option><option value="Pengembalian Talang">Pengembalian Talang</option>`
+        : `<option value="Masuk">Masuk</option><option value="Keluar">Keluar</option>`;
     }
 
     async function submitKasDaruratTalang() {
