@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Vendor CINDA - Buana Auto Body</title>
+  <style>
+    :root {
+      --primary: #1f4e78;
+      --primary-dark: #153654;
+      --accent: #2e7d32;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --border: #d9e1ec;
+      --text: #1e293b;
+      --muted: #64748b;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 8px rgba(0,0,0,.12);
+    }
+    .topbar h1 { margin: 0; font-size: 17px; letter-spacing: .2px; }
+    .topbar .sub { font-size: 12px; opacity: .9; }
+
+    .pin-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,.12);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+    .pin-box input {
+      width: 82px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,.35);
+      background: #fff;
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    .container { max-width: 1240px; margin: 16px auto; padding: 0 14px 40px; }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .nav-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: .15s;
+    }
+    .nav-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .nav-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.04);
+    }
+    .card h2, .card h3 { margin: 0 0 10px; font-size: 15px; color: var(--primary); }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+
+    .kpi {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px;
+      background: #f8fafc;
+    }
+    .kpi .lbl { font-size: 12px; color: var(--muted); }
+    .kpi .val { font-size: 18px; font-weight: 700; margin-top: 4px; color: var(--primary-dark); }
+    .kpi .note { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #334155; }
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #fff;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(31,78,120,.14);
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--accent); color: #fff; }
+    .btn-outline { background: #fff; border-color: #cbd5e1; color: var(--text); }
+    .btn-warn { background: var(--warn-bg); border-color: #f59e0b; color: #78350f; }
+    .btn-danger { background: #fee2e2; border-color: #fca5a5; color: var(--danger); }
+    .btn-sm { padding: 5px 9px; font-size: 12px; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table.data-table th, table.data-table td {
+      border: 1px solid #cbd5e1;
+      padding: 7px 8px;
+      text-align: left;
+    }
+    table.data-table th { background: #eef3f8; color: var(--primary-dark); font-weight: 700; }
+    .num { text-align: right !important; }
+    .center { text-align: center !important; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-draft { background: var(--warn-bg); color: var(--warn); }
+    .badge-final { background: #dcfce7; color: #166534; }
+
+    .status-bar {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      box-shadow: 0 4px 14px rgba(0,0,0,.22);
+      z-index: 50;
+      display: none;
+      max-width: 360px;
+    }
+    .status-bar.show { display: block; }
+
+    /* ================= AREA CETAK (RINCIAN PEKERJAAN & INVOICE) ================= */
+    .print-sheet {
+      background: #fff;
+      color: #000;
+      padding: 18px;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      font-size: 11.5px;
+      margin-top: 12px;
+    }
+    .print-sheet table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      margin-bottom: 10px;
+    }
+    .print-sheet th, .print-sheet td {
+      border: 1px solid #111;
+      padding: 4px 6px;
+      font-size: 11px;
+    }
+    .print-sheet th { background: #e2e8f0; text-align: center; }
+    .editable-cell[contenteditable="true"] {
+      background: #fffbeb;
+      outline: 1px dashed #d97706;
+    }
+    .edit-mode-off .editable-cell {
+      background: transparent !important;
+      outline: none !important;
+    }
+
+    @media print {
+      @page { size: A4 portrait; margin: 10mm; }
+      body { background: #fff !important; color: #000 !important; }
+      .topbar, .nav-tabs, .no-print, .status-bar { display: none !important; }
+      .container { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+      .panel { display: none !important; }
+      .panel.active { display: block !important; }
+      .card { border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
+      .print-sheet { border: none !important; padding: 0 !important; margin: 0 !important; font-size: 10.5px; }
+      .print-sheet th, .print-sheet td { padding: 3px 5px; font-size: 10px; }
+      .editable-cell { background: transparent !important; outline: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <h1>VENDOR CINDA — BUANA AUTO BODY</h1>
+      <div class="sub">Sistem Administrasi, Cicilan Rincian &amp; Panel, Gaji 2 Mingguan, Kas/Darurat/Talang &amp; Cetak</div>
+    </div>
+    <div class="pin-box">
+      <span>PIN:</span>
+      <input type="password" id="pinInput" value="1234" placeholder="PIN" />
+      <button class="btn btn-sm btn-outline" onclick="loadState(true)">Sync Data</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="nav-tabs">
+      <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard', this)">Ringkasan &amp; Saldo</button>
+      <button class="nav-btn" data-tab="tagihan" onclick="switchTab('tagihan', this)">Tagihan &amp; Cicil Panel</button>
+      <button class="nav-btn" data-tab="cetak" onclick="switchTab('cetak', this)">Editor &amp; Cetak (Print)</button>
+      <button class="nav-btn" data-tab="periode" onclick="switchTab('periode', this)">Tambah Periode</button>
+      <button class="nav-btn" data-tab="gaji" onclick="switchTab('gaji', this)">Pegawai, Gaji 2 Mgg &amp; Kasbon</button>
+      <button class="nav-btn" data-tab="keuangan" onclick="switchTab('keuangan', this)">Kas, Darurat, Talang &amp; %</button>
+    </div>
+
+    <!-- 1. DASHBOARD -->
+    <section id="panel-dashboard" class="panel active">
+      <div class="card">
+        <h2>Ringkasan 3 Pos Dana (Terpisah Tegas)</h2>
+        <div class="grid-3">
+          <div class="kpi">
+            <div class="lbl">Kas (Saldo Simpanan)</div>
+            <div class="val" id="kpiKas">Rp 0</div>
+            <div class="note">Saldo simpanan operasional Cinda</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">Dana Darurat (Human Error)</div>
+            <div class="val" id="kpiDarurat">Rp 0</div>
+            <div class="note">Cadangan khusus kaca pecah / insiden teknis</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">Dana Talang (Uang Pribadi Cinda)</div>
+            <div class="val" id="kpiTalang">Rp 0</div>
+            <div class="note">Sisa piutang dana talang pribadi Cinda</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Rekap Tagihan Buana Auto Body, PPh 2%, Beban &amp; Porsi Miftah–Cinda</h2>
+        <div class="grid-4">
+          <div class="kpi">
+            <div class="lbl">Total Tagihan Kotor</div>
+            <div class="val" id="kpiKotor">Rp 0</div>
+            <div class="note">Akumulasi seluruh item rincian</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">Potongan PPh 2%</div>
+            <div class="val" id="kpiPph">Rp 0</div>
+            <div class="note">PPh jasa 2% otomatis</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">Bersih Setelah PPh 2%</div>
+            <div class="val" id="kpiBersih">Rp 0</div>
+            <div class="note">Nilai tagihan bersih setelah PPh</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">Estimasi Porsi Miftah &amp; Cinda (<span id="kpiBhPct">10%</span>)</div>
+            <div class="val" id="kpiBhNom">Rp 0</div>
+            <div class="note">Fleksibel sesuai tab Pengaturan / %</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. TAGIHAN & CICIL PANEL -->
+    <section id="panel-tagihan" class="panel">
+      <div class="card">
+        <h2>Header Tagihan Buana Auto Body (Siklus Tgl 1 &amp; Tgl 15 — Bisa Dicicil)</h2>
+        <div class="form-grid">
+          <div>
+            <label>ID Tagihan</label>
+            <input type="text" id="tagId" value="TAG-202612-01" />
+          </div>
+          <div>
+            <label>No. Invoice</label>
+            <input type="text" id="tagNoInv" value="INV/01" />
+          </div>
+          <div>
+            <label>Tanggal Tagihan</label>
+            <input type="date" id="tagTgl" value="2026-12-01" />
+          </div>
+          <div>
+            <label>Pilih / Isi Periode Tagihan</label>
+            <input type="text" id="tagPeriode" list="listPeriodeTagihan" value="02/02 November 2026" />
+            <datalist id="listPeriodeTagihan"></datalist>
+          </div>
+          <div>
+            <label>Siklus Tagihan</label>
+            <select id="tagSiklus">
+              <option value="Tgl 1">Tgl 1</option>
+              <option value="Tgl 15">Tgl 15</option>
+            </select>
+          </div>
+          <div>
+            <label>Status Pengisian (Cicil / Final)</label>
+            <select id="tagStatusInput">
+              <option value="Draft">Draft (Cicilan — Bisa Ditambah)</option>
+              <option value="Final">Final (Siap Kirim / Cetak)</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <label>Catatan Tagihan</label>
+          <input type="text" id="tagKet" placeholder="Contoh: Cicilan input unit tahap 1 sebelum tagihan tanggal 1" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Rincian Item Pekerjaan &amp; Panel per Unit (Bisa Tambah Panel / Unit Kapan Saja)</h3>
+        <div class="form-grid" style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid var(--border);">
+          <div>
+            <label>No. Unit</label>
+            <input type="number" id="itmNoUnit" value="1" min="1" />
+          </div>
+          <div>
+            <label>UNIT (Kendaraan)</label>
+            <input type="text" id="itmUnit" placeholder="Contoh: CALYA / AVANZA / ZENIX" />
+          </div>
+          <div>
+            <label>NO POLISI</label>
+            <input type="text" id="itmNopol" placeholder="Contoh: T 1401 XY" />
+          </div>
+          <div>
+            <label>ORDER</label>
+            <input type="text" id="itmOrder" placeholder="Contoh: MNC / DSO SETIABUDHI" />
+          </div>
+          <div>
+            <label>No. ITEM</label>
+            <input type="number" id="itmNoItem" value="1" min="1" />
+          </div>
+          <div>
+            <label>PEKERJAAN</label>
+            <input type="text" id="itmKerjaan" placeholder="Contoh: KC BUMPER DEPAN" />
+          </div>
+          <div>
+            <label>PANEL (Bisa Desimal: 0.25, 0.5, 1, 1.5)</label>
+            <input type="number" id="itmPanel" step="0.01" value="1" oninput="previewItemSub()" />
+          </div>
+          <div>
+            <label>HARGA JASA / PANEL (RP)</label>
+            <input type="number" id="itmHarga" value="155000" oninput="previewItemSub()" />
+          </div>
+          <div>
+            <label>Subtotal Baris (Rp)</label>
+            <input type="text" id="itmSubPreview" value="155.000" readonly />
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-outline" onclick="addDraftItemRow()">+ Tambah ke Daftar Item Cicilan</button>
+          <button class="btn btn-primary" onclick="submitTagihanCicilan(false)">Simpan Cicilan (Draft)</button>
+          <button class="btn btn-success" onclick="submitTagihanCicilan(true)">Simpan &amp; Sinkronkan ke Lembar Cetak</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>No Unit</th>
+                <th>UNIT</th>
+                <th>NO POLISI</th>
+                <th>ORDER</th>
+                <th>Item</th>
+                <th>PEKERJAAN</th>
+                <th class="num">PANEL</th>
+                <th class="num">Harga/Panel</th>
+                <th class="num">Subtotal</th>
+                <th class="center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="draftItemsBody"></tbody>
+          </table>
+        </div>
+
+        <div class="grid-3" style="margin-top:12px;">
+          <div class="kpi"><div class="lbl">Total Panel</div><div class="val" id="sumPanelDraft">0</div></div>
+          <div class="kpi"><div class="lbl">Nilai Kotor &amp; PPh 2%</div><div class="val" id="sumKotorDraft">Rp 0</div><div class="note" id="sumPphDraft">PPh 2%: Rp 0</div></div>
+          <div class="kpi"><div class="lbl">Total Bersih Setelah PPh 2%</div><div class="val" id="sumBersihDraft">Rp 0</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Daftar Tagihan Tersimpan (Klik "Muat" untuk Melanjutkan Cicilan atau "Cetak")</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID Tagihan</th>
+                <th>No. Invoice</th>
+                <th>Tanggal</th>
+                <th>Periode</th>
+                <th>Siklus</th>
+                <th>Status Input</th>
+                <th class="num">Panel</th>
+                <th class="num">Bersih PPh 2%</th>
+                <th>Status Cair</th>
+                <th class="center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tagihanListBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. EDITOR & CETAK (PRINT) -->
+    <section id="panel-cetak" class="panel">
+      <div class="card no-print">
+        <h2>Editor Halaman Cetak (Rincian Pekerjaan &amp; INVOICE — Siap Print / PDF)</h2>
+        <div class="form-grid">
+          <div>
+            <label>Pilih Tagihan / Invoice</label>
+            <select id="printSelectTagihan" onchange="loadPrintPreviewFromState()"></select>
+          </div>
+          <div>
+            <label>Jenis Dokumen Ditampilkan</label>
+            <select id="printDocType" onchange="togglePrintDocView()">
+              <option value="both">Rincian Pekerjaan + INVOICE</option>
+              <option value="rincian">Hanya Rincian Pekerjaan</option>
+              <option value="invoice">Hanya INVOICE</option>
+            </select>
+          </div>
+          <div>
+            <label>Mode Edit Langsung di Halaman Cetak</label>
+            <select id="printEditToggle" onchange="togglePrintEditable()">
+              <option value="on">Aktif (Bisa Edit Teks/Angka Sebelum Print)</option>
+              <option value="off">Terkunci (Pratinjau Saja)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-warn" onclick="recalcPrintSheet()">Hitung Ulang PPh 2% &amp; Total Cetak</button>
+          <button class="btn btn-outline" onclick="loadPrintPreviewFromState()">Reset ke Data Database</button>
+          <button class="btn btn-primary" onclick="savePrintOverrideToSheet()">Simpan Hasil Edit ke Sheet Cetak</button>
+          <button class="btn btn-success" onclick="window.print()">Cetak / Simpan PDF (Rapi)</button>
+        </div>
+      </div>
+
+      <!-- Dokumen Cetak 1: Rincian Pekerjaan -->
+      <div id="printBoxRincian" class="print-sheet">
+        <div style="text-align:center; font-weight:700; font-size:13px; margin-bottom:8px;">
+          DATA RINCIAN TAGIHAN PEKERJAAN VENDOR <span class="editable-cell" id="rpCliName" contenteditable="true">CV. CAHAYA GEMILANG JAYA (BUANA AUTO BODY)</span>
+        </div>
+        <div><strong>NAMA VENDOR :</strong> <span class="editable-cell" id="rpVndName" contenteditable="true">CINDA</span></div>
+        <div><strong>PERIODE :</strong> <span class="editable-cell" id="rpPeriode" contenteditable="true">02/02 November 2026</span></div>
+        <div><strong>TANGGAL TAGIHAN :</strong> <span class="editable-cell" id="rpTanggal" contenteditable="true">01 December 2026</span></div>
+
+        <div id="rpUnitsContainer"></div>
+
+        <table>
+          <tbody>
+            <tr>
+              <td colspan="6" style="font-weight:700; text-align:center; background:#e2e8f0;">GRAND TOTAL</td>
+              <td class="num" style="font-weight:700; background:#e2e8f0;" id="rpGrandPanel">0</td>
+              <td class="num" style="font-weight:700; background:#e2e8f0;" id="rpGrandRp">0</td>
+            </tr>
+            <tr>
+              <td colspan="7" style="font-weight:700; text-align:center;">POTONGAN PPh 2%</td>
+              <td class="num" style="font-weight:700;" id="rpPphVal">0</td>
+            </tr>
+            <tr>
+              <td colspan="7" style="font-weight:700; text-align:center; background:#dcfce7;">TOTAL TAGIHAN SETELAH PPh</td>
+              <td class="num" style="font-weight:700; background:#dcfce7;" id="rpNetVal">0</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div style="display:flex; justify-content:space-around; text-align:center; margin-top:18px;">
+          <div>
+            <div>Mengetahui</div>
+            <div style="margin-top:34px;">( &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; )</div>
+            <div style="font-weight:700;" class="editable-cell" id="rpPicLap" contenteditable="true">Ahmad Miftahul Ilmi / Kordinator Lapangan</div>
+          </div>
+          <div>
+            <div>Disetujui / Penanggung Jawab</div>
+            <div style="margin-top:34px;">( &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; )</div>
+            <div style="font-weight:700;" class="editable-cell" id="rpPicBkl" contenteditable="true">Ridwan Budiman / Kepala Bengkel</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dokumen Cetak 2: INVOICE -->
+      <div id="printBoxInvoice" class="print-sheet" style="page-break-before: always;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+          <div>
+            <div class="editable-cell" id="invVndAddr" contenteditable="true">JL Lewi Sisir Teluk Jambe Barat Karawang</div>
+            <div>Telepon: <span class="editable-cell" id="invVndTelp" contenteditable="true">08212164018</span></div>
+            <div style="margin-top:10px;"><strong>Kepada Yth.</strong></div>
+            <div style="font-weight:700;" class="editable-cell" id="invCliName" contenteditable="true">CV. CAHAYA GEMILANG JAYA (BUANA AUTO BODY)</div>
+            <div class="editable-cell" id="invCliAddr1" contenteditable="true">JI. Otto Iskandardinata No. 326 TWk</div>
+            <div class="editable-cell" id="invCliAddr2" contenteditable="true">Sukamelang Kabupaten Subang, Jawa Barat 41211</div>
+          </div>
+          <div style="min-width:250px; text-align:right;">
+            <div style="font-size:18px; font-weight:800;">INVOICE</div>
+            <div><strong>No:</strong> <span class="editable-cell" id="invNo" contenteditable="true">INV/01</span></div>
+            <div><strong>Tanggal:</strong> <span class="editable-cell" id="invTgl" contenteditable="true">01 December 2026</span></div>
+            <div style="border:1px solid #111; margin-top:8px;">
+              <div style="background:#e2e8f0; font-weight:700; text-align:center; padding:4px; border-bottom:1px solid #111;">JUMLAH YANG HARUS DI BAYAR</div>
+              <div id="invTopBayar" style="font-weight:800; font-size:14px; text-align:center; padding:6px; background:#dcfce7;">Rp 0</div>
+            </div>
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>NO</th>
+              <th>UNIT</th>
+              <th>NO POLISI</th>
+              <th>ORDER</th>
+              <th>JUMLAH PANEL</th>
+              <th>HARGA JASA / PANEL (RP)</th>
+              <th>TOTAL</th>
+            </tr>
+          </thead>
+          <tbody id="invSummaryBody"></tbody>
+        </table>
+
+        <div style="display:flex; justify-content:space-between; gap:16px; margin-top:10px;">
+          <div style="width:52%;">
+            <div><strong>Pembayaran harap di Transfer Ke:</strong></div>
+            <div>Bank: <strong class="editable-cell" id="invBank" contenteditable="true">Bank Central Asia</strong></div>
+            <div>Atas Nama: <strong class="editable-cell" id="invAn" contenteditable="true">Cinda Asep Saepudin</strong></div>
+            <div>No. Rek: <strong class="editable-cell" id="invRek" contenteditable="true">5800265543</strong></div>
+          </div>
+          <div style="width:45%;">
+            <table>
+              <tbody>
+                <tr>
+                  <td style="font-weight:700;">Jumlah Total</td>
+                  <td class="num" style="font-weight:700;" id="invJumlahTotal">0</td>
+                </tr>
+                <tr>
+                  <td style="font-weight:700;">Pph 2%</td>
+                  <td class="num" style="font-weight:700;" id="invPphTotal">0</td>
+                </tr>
+                <tr>
+                  <td style="font-weight:700; background:#e2e8f0;">Total</td>
+                  <td class="num" style="font-weight:700; background:#e2e8f0;" id="invNetTotal">0</td>
+                </tr>
+              </tbody>
+            </table>
+            <div style="text-align:center; margin-top:12px;">
+              <div style="font-weight:700;">TERIMA KASIH</div>
+              <div style="font-size:10px;">[ Meterai Tempel 10000 &amp; Tanda Tangan ]</div>
+              <div style="margin-top:34px; font-weight:700;" class="editable-cell" id="invDirName" contenteditable="true">CINDA ASEP SAEPUDIN</div>
+              <div style="font-weight:700;">DIREKTUR</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. TAMBAH PERIODE -->
+    <section id="panel-periode" class="panel">
+      <div class="card">
+        <h2>Tambah Periode Baru (Tagihan Tgl 1 &amp; 15, Gaji 2 Mingguan, atau Bulanan)</h2>
+        <div class="form-grid">
+          <div>
+            <label>Jenis Siklus</label>
+            <select id="perJenis">
+              <option value="Tagihan Buana (Tgl 1 / 15)">Tagihan Buana (Tgl 1 / 15)</option>
+              <option value="Gaji 2 Mingguan">Gaji 2 Mingguan</option>
+              <option value="Bulanan (Beban &amp; Bagi Hasil)">Bulanan (Beban &amp; Bagi Hasil)</option>
+            </select>
+          </div>
+          <div>
+            <label>Nama Periode</label>
+            <input type="text" id="perNama" placeholder="Contoh: Desember 2026 - Tagihan Tgl 15" />
+          </div>
+          <div>
+            <label>Tanggal Mulai</label>
+            <input type="date" id="perMulai" />
+          </div>
+          <div>
+            <label>Tanggal Selesai</label>
+            <input type="date" id="perSelesai" />
+          </div>
+          <div>
+            <label>Status Periode</label>
+            <select id="perStatus">
+              <option value="Draft">Draft</option>
+              <option value="Aktif">Aktif</option>
+              <option value="Selesai">Selesai</option>
+            </select>
+          </div>
+          <div>
+            <label>Keterangan</label>
+            <input type="text" id="perKet" placeholder="Catatan siklus periode" />
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" onclick="submitPeriode()">+ Simpan Periode Baru</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID Periode</th>
+                <th>Jenis Siklus</th>
+                <th>Nama Periode</th>
+                <th>Mulai</th>
+                <th>Selesai</th>
+                <th>Status</th>
+                <th>Keterangan</th>
+              </tr>
+            </thead>
+            <tbody id="periodeListBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. PEGAWAI, GAJI 2 MINGGUAN & KASBON -->
+    <section id="panel-gaji" class="panel">
+      <div class="card">
+        <h2>Input Gaji 2 Mingguan (Bulanan &amp; Borongan — Otomatis Tarik Data Pegawai &amp; Potong Kasbon)</h2>
+        <div class="form-grid">
+          <div>
+            <label>Pilih Pegawai (Otomatis Isi Skema &amp; Tarif)</label>
+            <select id="gajSelectPegawai" onchange="onSelectPegawaiGaji()"></select>
+          </div>
+          <div>
+            <label>Nama Pegawai</label>
+            <input type="text" id="gajNama" placeholder="Nama karyawan" />
+          </div>
+          <div>
+            <label>Periode 2 Mingguan</label>
+            <input type="text" id="gajPeriode" list="listPeriodeGaji" placeholder="Contoh: Desember 2026 - Periode 1 (Tgl 1-14)" />
+            <datalist id="listPeriodeGaji"></datalist>
+          </div>
+          <div>
+            <label>Tanggal Bayar</label>
+            <input type="date" id="gajTglBayar" />
+          </div>
+          <div>
+            <label>Skema Gaji</label>
+            <select id="gajSkema" onchange="calcGajiPreview()">
+              <option value="Bulanan">Bulanan</option>
+              <option value="Borongan">Borongan</option>
+            </select>
+          </div>
+          <div>
+            <label>Hari Hadir / Volume Borongan</label>
+            <input type="number" id="gajVol" step="0.01" value="1" oninput="calcGajiPreview()" />
+          </div>
+          <div>
+            <label>Tarif / Gaji Periode (Rp)</label>
+            <input type="number" id="gajTarif" value="1250000" oninput="calcGajiPreview()" />
+          </div>
+          <div>
+            <label>Lembur / Bonus (Rp)</label>
+            <input type="number" id="gajBonus" value="0" oninput="calcGajiPreview()" />
+          </div>
+          <div>
+            <label>Potongan Kasbon (Rp) <span id="gajSisaKasbonHint" style="color:var(--warn);"></span></label>
+            <input type="number" id="gajPotKasbon" value="0" oninput="calcGajiPreview()" />
+          </div>
+          <div>
+            <label>Gaji Bersih Dibayar (Rp)</label>
+            <input type="text" id="gajBersihPreview" value="1.250.000" readonly />
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" onclick="submitGaji2Mingguan()">Simpan Gaji 2 Mingguan</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Periode 2 Mingguan</th>
+                <th>Nama Pegawai</th>
+                <th>Skema</th>
+                <th class="num">Vol/Hadir</th>
+                <th class="num">Tarif</th>
+                <th class="num">Kotor</th>
+                <th class="num">Pot. Kasbon</th>
+                <th class="num">Gaji Bersih</th>
+              </tr>
+            </thead>
+            <tbody id="gajiListBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card" style="grid-column: span 2;">
+          <h3>Catat Kasbon Karyawan Baru</h3>
+          <div class="form-grid">
+            <div>
+              <label>Tanggal Kasbon</label>
+              <input type="date" id="ksbTgl" />
+            </div>
+            <div>
+              <label>Nama Pegawai</label>
+              <input type="text" id="ksbNama" list="listNamaPegawai" placeholder="Pilih atau ketik nama" />
+              <datalist id="listNamaPegawai"></datalist>
+            </div>
+            <div>
+              <label>Nominal Kasbon (Rp)</label>
+              <input type="number" id="ksbNominal" value="0" />
+            </div>
+            <div>
+              <label>Keterangan</label>
+              <input type="text" id="ksbKet" placeholder="Keperluan kasbon" />
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-warn" onclick="submitKasbon()">+ Simpan Kasbon</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Tambah Pegawai Baru</h3>
+          <div class="form-grid">
+            <div>
+              <label>Nama Pegawai</label>
+              <input type="text" id="pegNama" placeholder="Nama lengkap" />
+            </div>
+            <div>
+              <label>Skema</label>
+              <select id="pegSkema">
+                <option value="Bulanan">Bulanan</option>
+                <option value="Borongan">Borongan</option>
+              </select>
+            </div>
+            <div>
+              <label>Tarif Dasar (Rp)</label>
+              <input type="number" id="pegTarif" value="1000000" />
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-outline" onclick="submitPegawai()">+ Simpan Pegawai</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. KAS, DARURAT, TALANG & % BAGI HASIL -->
+    <section id="panel-keuangan" class="panel">
+      <div class="card">
+        <h2>Mutasi Kas (Simpanan), Dana Darurat (Human Error / Kaca Pecah) &amp; Dana Talang Cinda</h2>
+        <div class="form-grid">
+          <div>
+            <label>Tanggal</label>
+            <input type="date" id="kdtTgl" />
+          </div>
+          <div>
+            <label>Pos Dana</label>
+            <select id="kdtPos" onchange="syncMutasiOptions()">
+              <option value="Kas (Saldo Simpanan)">Kas (Saldo Simpanan)</option>
+              <option value="Dana Darurat (Human Error)">Dana Darurat (Human Error)</option>
+              <option value="Dana Talang (Uang Pribadi Cinda)">Dana Talang (Uang Pribadi Cinda)</option>
+            </select>
+          </div>
+          <div>
+            <label>Jenis Mutasi</label>
+            <select id="kdtJenis">
+              <option value="Masuk">Masuk</option>
+              <option value="Keluar">Keluar</option>
+            </select>
+          </div>
+          <div>
+            <label>Nominal (Rp)</label>
+            <input type="number" id="kdtNominal" value="0" />
+          </div>
+          <div>
+            <label>Pihak Terkait</label>
+            <input type="text" id="kdtPihak" placeholder="Contoh: Cinda / Uang Pribadi Cinda / Teknisi" />
+          </div>
+          <div>
+            <label>Catatan Kejadian / Keterangan</label>
+            <input type="text" id="kdtKet" placeholder="Contoh: Kaca pecah saat pasang / talangan pribadi Cinda" />
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" onclick="submitKasDaruratTalang()">+ Simpan Transaksi Dana</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Pos Dana</th>
+                <th>Jenis</th>
+                <th class="num">Nominal</th>
+                <th>Pihak</th>
+                <th>Catatan</th>
+              </tr>
+            </thead>
+            <tbody id="kdtListBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>Beban Pasti Per Bulan</h3>
+          <div class="form-grid">
+            <div><label>Bulan Periode</label><input type="text" id="bebBulan" value="Desember 2026" /></div>
+            <div><label>Nama Beban</label><input type="text" id="bebNama" placeholder="Contoh: Sewa / Listrik / ATK" /></div>
+            <div><label>Anggaran (Rp)</label><input type="number" id="bebAnggaran" value="0" /></div>
+            <div><label>Realisasi (Rp)</label><input type="number" id="bebRealisasi" value="0" /></div>
+          </div>
+          <div class="actions"><button class="btn btn-outline" onclick="submitBebanPasti()">+ Simpan Beban Pasti</button></div>
+        </div>
+
+        <div class="card" style="grid-column: span 2;">
+          <h3>Pengaturan Persentase Bagi Hasil Miftah &amp; Cinda (Fleksibel)</h3>
+          <div class="form-grid">
+            <div>
+              <label>Persentase (%) — Contoh Awal 10% (Ketik 0.10 untuk 10% atau 10 untuk 10%)</label>
+              <input type="number" step="0.01" id="cfgBhPersen" value="0.10" />
+            </div>
+            <div>
+              <label>Dasar Perhitungan</label>
+              <select id="cfgBhDasar">
+                <option value="Pendapatan Bersih Setelah PPh">Pendapatan Bersih Setelah PPh</option>
+                <option value="Sisa Setelah Gaji &amp; Beban">Sisa Setelah Gaji &amp; Beban</option>
+              </select>
+            </div>
+            <div>
+              <label>Tarif Standar / Panel (Rp)</label>
+              <input type="number" id="cfgPanelRate" value="155000" />
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-success" onclick="submitPengaturan()">Simpan Pengaturan % &amp; Tarif</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="statusBar" class="status-bar"></div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbxLu2j4zrCgBC2inJDdZPA1Cj4oVppLDIKentS1wNwtj6_SOWCm8jmgI-zBQy0Ic-l5/exec";
+
+    let APP_STATE = {
+      config: {},
+      pegawai: [],
+      periode: [],
+      tagihan: [],
+      items: [],
+      gaji: [],
+      kasbon: [],
+      beban: [],
+      kasMutasi: [],
+      bagiHasil: [],
+      ringkasanSaldo: { kasSimpanan: 0, danaDarurat: 0, piutangTalangCinda: 0 },
+      rekapKeuangan: { totalTagihanKotor: 0, totalPph: 0, totalBersihSetelahPph: 0, estimasiPorsiMiftahCinda: 0, bhPersen: 0.1 }
+    };
+
+    let DRAFT_ITEMS = [];
+
+    function fmtRp(n) {
+      const val = Number(n || 0);
+      return "Rp " + Math.round(val).toLocaleString("id-ID");
+    }
+
+    function fmtNum(n) {
+      const val = Number(n || 0);
+      return Number.isInteger(val) ? val.toLocaleString("id-ID") : val.toLocaleString("id-ID", { maximumFractionDigits: 2 });
+    }
+
+    function notify(msg, isError = false) {
+      const el = document.getElementById("statusBar");
+      el.textContent = msg;
+      el.style.background = isError ? "#991b1b" : "#0f172a";
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 4200);
+    }
+
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      const panel = document.getElementById("panel-" + tabName);
+      if (panel) panel.classList.add("active");
+      if (btnEl) btnEl.classList.add("active");
+      if (tabName === "cetak") loadPrintPreviewFromState();
+    }
+
+    async function loadState(showToast = false) {
+      try {
+        if (showToast) notify("Menyinkronkan data dari Google Sheets...");
+        const res = await fetch(`${API_URL}?action=init&t=${Date.now()}`);
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || "Gagal memuat data.");
+        APP_STATE = json.data;
+        renderAllUI();
+        if (showToast) notify("Data berhasil disinkronkan.");
+      } catch (err) {
+        notify("Error muat data: " + err.message, true);
+      }
+    }
+
+    async function postAction(action, extraBody = {}) {
+      const pin = document.getElementById("pinInput").value.trim();
+      notify("Menyimpan ke database...");
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action, pin, ...extraBody })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || "Aksi gagal.");
+      if (json.state) APP_STATE = json.state;
+      renderAllUI();
+      notify("Berhasil disimpan ke Google Sheets.");
+      return json.result;
+    }
+
+    function renderAllUI() {
+      const s = APP_STATE.ringkasanSaldo || {};
+      const r = APP_STATE.rekapKeuangan || {};
+      const cfg = APP_STATE.config || {};
+
+      document.getElementById("kpiKas").textContent = fmtRp(s.kasSimpanan);
+      document.getElementById("kpiDarurat").textContent = fmtRp(s.danaDarurat);
+      document.getElementById("kpiTalang").textContent = fmtRp(s.piutangTalangCinda);
+
+      document.getElementById("kpiKotor").textContent = fmtRp(r.totalTagihanKotor);
+      document.getElementById("kpiPph").textContent = fmtRp(r.totalPph);
+      document.getElementById("kpiBersih").textContent = fmtRp(r.totalBersihSetelahPph);
+      const pctDisplay = ((Number(r.bhPersen ?? cfg.BH_PERSEN ?? 0.1)) * 100).toFixed(1).replace(/\.0$/, "") + "%";
+      document.getElementById("kpiBhPct").textContent = pctDisplay;
+      document.getElementById("kpiBhNom").textContent = fmtRp(r.estimasiPorsiMiftahCinda);
+
+      if (cfg.PANEL_RATE) document.getElementById("itmHarga").value = cfg.PANEL_RATE;
+      if (cfg.BH_PERSEN !== undefined) document.getElementById("cfgBhPersen").value = cfg.BH_PERSEN;
+      if (cfg.BH_DASAR) document.getElementById("cfgBhDasar").value = cfg.BH_DASAR;
+      if (cfg.PANEL_RATE) document.getElementById("cfgPanelRate").value = cfg.PANEL_RATE;
+
+      // Datalist periode & pegawai
+      const dlPerTag = document.getElementById("listPeriodeTagihan");
+      const dlPerGaj = document.getElementById("listPeriodeGaji");
+      dlPerTag.innerHTML = "";
+      dlPerGaj.innerHTML = "";
+      (APP_STATE.periode || []).forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.Nama_Periode || "";
+        if (String(p.Jenis_Siklus).includes("Tagihan")) dlPerTag.appendChild(opt);
+        if (String(p.Jenis_Siklus).includes("Gaji")) dlPerGaj.appendChild(opt);
+      });
+
+      // Dropdown pegawai
+      const selPeg = document.getElementById("gajSelectPegawai");
+      const dlPeg = document.getElementById("listNamaPegawai");
+      selPeg.innerHTML = `<option value="">-- Pilih Pegawai (Otomatis) --</option>`;
+      dlPeg.innerHTML = "";
+      (APP_STATE.pegawai || []).forEach((pg, i) => {
+        const o = document.createElement("option");
+        o.value = String(i);
+        o.textContent = `${pg.Nama_Pegawai} (${pg.Skema_Gaji} - ${fmtRp(pg.Tarif_Dasar_Rp)})`;
+        selPeg.appendChild(o);
+
+        const doOpt = document.createElement("option");
+        doOpt.value = pg.Nama_Pegawai || "";
+        dlPeg.appendChild(doOpt);
+      });
+
+      // Tabel Tagihan
+      const tBody = document.getElementById("tagihanListBody");
+      const selPrint = document.getElementById("printSelectTagihan");
+      tBody.innerHTML = "";
+      selPrint.innerHTML = "";
+      (APP_STATE.tagihan || []).forEach(t => {
+        const badgeClass = String(t.Status_Input).toLowerCase() === "final" ? "badge-final" : "badge-draft";
+        tBody.innerHTML += `
+          <tr>
+            <td>${t.ID_Tagihan || ""}</td>
+            <td><strong>${t.No_Invoice || ""}</strong></td>
+            <td>${t.Tanggal_Tagihan || ""}</td>
+            <td>${t.Periode_Tagihan || ""}</td>
+            <td>${t.Siklus_Tagihan || ""}</td>
+            <td><span class="badge ${badgeClass}">${t.Status_Input || "Draft"}</span></td>
+            <td class="num">${fmtNum(t.Total_Panel)}</td>
+            <td class="num">${fmtRp(t.Nilai_Bersih_Setelah_PPh_Rp)}</td>
+            <td>${t.Status_Cair || "Belum Cair"}</td>
+            <td class="center">
+              <button class="btn btn-sm btn-outline" onclick="loadTagihanForEdit('${t.ID_Tagihan}')">Muat / Cicil</button>
+              <button class="btn btn-sm btn-primary" onclick="openPrintForTagihan('${t.ID_Tagihan}')">Cetak</button>
+            </td>
+          </tr>
+        `;
+        const po = document.createElement("option");
+        po.value = t.ID_Tagihan;
+        po.textContent = `${t.No_Invoice || t.ID_Tagihan} — ${t.Periode_Tagihan || ""} (${t.Status_Input || "Draft"})`;
+        selPrint.appendChild(po);
+      });
+
+      // Tabel Periode
+      const pBody = document.getElementById("periodeListBody");
+      pBody.innerHTML = "";
+      (APP_STATE.periode || []).forEach(p => {
+        pBody.innerHTML += `
+          <tr>
+            <td>${p.ID_Periode || ""}</td>
+            <td>${p.Jenis_Siklus || ""}</td>
+            <td>${p.Nama_Periode || ""}</td>
+            <td>${p.Tanggal_Mulai || ""}</td>
+            <td>${p.Tanggal_Selesai || ""}</td>
+            <td>${p.Status_Periode || ""}</td>
+            <td>${p.Keterangan || ""}</td>
+          </tr>
+        `;
+      });
+
+      // Tabel Gaji
+      const gBody = document.getElementById("gajiListBody");
+      gBody.innerHTML = "";
+      (APP_STATE.gaji || []).forEach(g => {
+        const kotor = Math.round(Number(g.Hari_Hadir_Atau_Volume || 0) * Number(g.Tarif_Atau_Gaji_Periode_Rp || 0)) + Number(g.Lembur_Atau_Bonus_Rp || 0);
+        const pot = Number(g.Potongan_Kasbon_Rp || 0);
+        const bersih = kotor - pot;
+        gBody.innerHTML += `
+          <tr>
+            <td>${g.Periode_2_Mingguan || ""}</td>
+            <td>${g.Nama_Karyawan || ""}</td>
+            <td>${g.Skema_Gaji || ""}</td>
+            <td class="num">${fmtNum(g.Hari_Hadir_Atau_Volume)}</td>
+            <td class="num">${fmtRp(g.Tarif_Atau_Gaji_Periode_Rp)}</td>
+            <td class="num">${fmtRp(kotor)}</td>
+            <td class="num">${fmtRp(pot)}</td>
+            <td class="num"><strong>${fmtRp(bersih)}</strong></td>
+          </tr>
+        `;
+      });
+
+      // Tabel Kas / Darurat / Talang
+      const kBody = document.getElementById("kdtListBody");
+      kBody.innerHTML = "";
+      (APP_STATE.kasMutasi || []).forEach(m => {
+        kBody.innerHTML += `
+          <tr>
+            <td>${m.Tanggal || ""}</td>
+            <td><strong>${m.Pos_Dana || ""}</strong></td>
+            <td>${m.Jenis_Mutasi || ""}</td>
+            <td class="num">${fmtRp(m.Nominal_Rp)}</td>
+            <td>${m.Pihak_Terkait || ""}</td>
+            <td>${m.Catatan_Kejadian_Atau_Keterangan || ""}</td>
+          </tr>
+        `;
+      });
+
+      previewItemSub();
+      calcGajiPreview();
+    }
+
+    function previewItemSub() {
+      const panel = Number(document.getElementById("itmPanel").value || 0);
+      const harga = Number(document.getElementById("itmHarga").value || 0);
+      document.getElementById("itmSubPreview").value = Math.round(panel * harga).toLocaleString("id-ID");
+    }
+
+    function addDraftItemRow() {
+      const item = {
+        ID_Detail: "ITM-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+        No_Unit: Number(document.getElementById("itmNoUnit").value || 1),
+        UNIT: document.getElementById("itmUnit").value.trim().toUpperCase(),
+        NO_POLISI: document.getElementById("itmNopol").value.trim().toUpperCase(),
+        ORDER: document.getElementById("itmOrder").value.trim().toUpperCase(),
+        ITEM: Number(document.getElementById("itmNoItem").value || 1),
+        PEKERJAAN: document.getElementById("itmKerjaan").value.trim().toUpperCase(),
+        PANEL: Number(document.getElementById("itmPanel").value || 0),
+        HARGA_JASA_PER_PANEL: Number(document.getElementById("itmHarga").value || 155000)
+      };
+      if (!item.UNIT && !item.PEKERJAAN) {
+        notify("Isi minimal UNIT atau PEKERJAAN terlebih dahulu.", true);
+        return;
+      }
+      DRAFT_ITEMS.push(item);
+      document.getElementById("itmNoItem").value = item.ITEM + 1;
+      document.getElementById("itmKerjaan").value = "";
+      renderDraftItems();
+    }
+
+    function removeDraftItem(idx) {
+      DRAFT_ITEMS.splice(idx, 1);
+      renderDraftItems();
+    }
+
+    function renderDraftItems() {
+      const tbody = document.getElementById("draftItemsBody");
+      tbody.innerHTML = "";
+      let totPanel = 0;
+      let totKotor = 0;
+
+      DRAFT_ITEMS.forEach((it, idx) => {
+        const sub = Math.round(Number(it.PANEL || 0) * Number(it.HARGA_JASA_PER_PANEL || 0));
+        totPanel += Number(it.PANEL || 0);
+        totKotor += sub;
+        tbody.innerHTML += `
+          <tr>
+            <td class="center">${it.No_Unit}</td>
+            <td>${it.UNIT}</td>
+            <td>${it.NO_POLISI}</td>
+            <td>${it.ORDER}</td>
+            <td class="center">${it.ITEM}</td>
+            <td>${it.PEKERJAAN}</td>
+            <td class="num">${fmtNum(it.PANEL)}</td>
+            <td class="num">${fmtRp(it.HARGA_JASA_PER_PANEL)}</td>
+            <td class="num">${fmtRp(sub)}</td>
+            <td class="center"><button class="btn btn-sm btn-danger" onclick="removeDraftItem(${idx})">Hapus</button></td>
+          </tr>
+        `;
+      });
+
+      const pphRate = Number((APP_STATE.config && APP_STATE.config.PPH_RATE) || 0.02);
+      const pph = Math.round(totKotor * pphRate);
+      const bersih = totKotor - pph;
+
+      document.getElementById("sumPanelDraft").textContent = fmtNum(totPanel);
+      document.getElementById("sumKotorDraft").textContent = fmtRp(totKotor);
+      document.getElementById("sumPphDraft").textContent = "PPh 2%: " + fmtRp(pph);
+      document.getElementById("sumBersihDraft").textContent = fmtRp(bersih);
+    }
+
+    function loadTagihanForEdit(idTagihan) {
+      const h = (APP_STATE.tagihan || []).find(t => String(t.ID_Tagihan) === String(idTagihan));
+      if (!h) return;
+      document.getElementById("tagId").value = h.ID_Tagihan || "";
+      document.getElementById("tagNoInv").value = h.No_Invoice || "";
+      document.getElementById("tagPeriode").value = h.Periode_Tagihan || "";
+      document.getElementById("tagSiklus").value = h.Siklus_Tagihan || "Tgl 1";
+      document.getElementById("tagStatusInput").value = h.Status_Input || "Draft";
+      document.getElementById("tagKet").value = h.Keterangan || "";
+
+      DRAFT_ITEMS = (APP_STATE.items || [])
+        .filter(it => String(it.ID_Tagihan) === String(idTagihan))
+        .map(it => ({
+          ID_Detail: it.ID_Detail,
+          No_Unit: Number(it.No_Unit || 1),
+          UNIT: it.UNIT || "",
+          NO_POLISI: it.NO_POLISI || "",
+          ORDER: it.ORDER || "",
+          ITEM: Number(it.ITEM || 1),
+          PEKERJAAN: it.PEKERJAAN || "",
+          PANEL: Number(it.PANEL || 0),
+          HARGA_JASA_PER_PANEL: Number(it.HARGA_JASA_PER_PANEL || 155000)
+        }));
+      renderDraftItems();
+      notify("Tagihan " + idTagihan + " dimuat untuk dicicil/diedit.");
+    }
+
+    async function submitTagihanCicilan(renderPrint) {
+      const header = {
+        ID_Tagihan: document.getElementById("tagId").value.trim(),
+        No_Invoice: document.getElementById("tagNoInv").value.trim(),
+        Tanggal_Tagihan: document.getElementById("tagTgl").value,
+        Periode_Tagihan: document.getElementById("tagPeriode").value.trim(),
+        Siklus_Tagihan: document.getElementById("tagSiklus").value,
+        Status_Input: document.getElementById("tagStatusInput").value,
+        Keterangan: document.getElementById("tagKet").value.trim(),
+        replaceItems: true
+      };
+      await postAction("saveTagihanCicilan", { header, items: DRAFT_ITEMS, renderPrint });
+    }
+
+    function openPrintForTagihan(idTagihan) {
+      document.getElementById("printSelectTagihan").value = idTagihan;
+      const btn = document.querySelector('.nav-btn[data-tab="cetak"]');
+      switchTab("cetak", btn);
+      loadPrintPreviewFromState();
+    }
+
+    function loadPrintPreviewFromState() {
+      const idTagihan = document.getElementById("printSelectTagihan").value;
+      const h = (APP_STATE.tagihan || []).find(t => String(t.ID_Tagihan) === String(idTagihan)) || {};
+      const items = (APP_STATE.items || []).filter(it => String(it.ID_Tagihan) === String(idTagihan));
+      const cfg = APP_STATE.config || {};
+
+      document.getElementById("rpCliName").textContent = cfg.CLI_NAME || "CV. CAHAYA GEMILANG JAYA (BUANA AUTO BODY)";
+      document.getElementById("rpVndName").textContent = cfg.VND_NAME || "CINDA";
+      document.getElementById("rpPeriode").textContent = h.Periode_Tagihan || "";
+      document.getElementById("rpTanggal").textContent = h.Tanggal_Tagihan || "";
+      document.getElementById("rpPicLap").textContent = (cfg.PIC_LAP || "Ahmad Miftahul Ilmi") + " / Kordinator Lapangan";
+      document.getElementById("rpPicBkl").textContent = (cfg.PIC_BKL || "Ridwan Budiman") + " / Kepala Bengkel";
+
+      document.getElementById("invVndAddr").textContent = cfg.VND_ADDR || "JL Lewi Sisir Teluk Jambe Barat Karawang";
+      document.getElementById("invVndTelp").textContent = cfg.VND_TELP || "08212164018";
+      document.getElementById("invCliName").textContent = cfg.CLI_NAME || "CV. CAHAYA GEMILANG JAYA (BUANA AUTO BODY)";
+      document.getElementById("invCliAddr1").textContent = cfg.CLI_ADDR_1 || "JI. Otto Iskandardinata No. 326 TWk";
+      document.getElementById("invCliAddr2").textContent = cfg.CLI_ADDR_2 || "Sukamelang Kabupaten Subang, Jawa Barat 41211";
+      document.getElementById("invNo").textContent = h.No_Invoice || "INV/01";
+      document.getElementById("invTgl").textContent = h.Tanggal_Tagihan || "";
+      document.getElementById("invBank").textContent = cfg.VND_BANK || "Bank Central Asia";
+      document.getElementById("invAn").textContent = cfg.VND_DIR || "Cinda Asep Saepudin";
+      document.getElementById("invRek").textContent = cfg.VND_REK || "5800265543";
+      document.getElementById("invDirName").textContent = (cfg.VND_DIR || "CINDA ASEP SAEPUDIN").toUpperCase();
+
+      // Kelompokkan per No_Unit
+      const groups = [];
+      const map = {};
+      items.forEach(it => {
+        const k = String(it.No_Unit || 1);
+        if (!map[k]) {
+          map[k] = { noUnit: it.No_Unit, unit: it.UNIT || "", nopol: it.NO_POLISI || "", order: it.ORDER || "", rows: [] };
+          groups.push(map[k]);
+        }
+        map[k].rows.push(it);
+      });
+
+      const rpCont = document.getElementById("rpUnitsContainer");
+      const invBody = document.getElementById("invSummaryBody");
+      rpCont.innerHTML = "";
+      invBody.innerHTML = "";
+
+      groups.forEach((grp, gIdx) => {
+        let subPanel = 0;
+        let subRp = 0;
+        let rowsHtml = "";
+
+        grp.rows.forEach((r, rIdx) => {
+          const p = Number(r.PANEL || 0);
+          const rate = Number(r.HARGA_JASA_PER_PANEL || cfg.PANEL_RATE || 155000);
+          const lineRp = Math.round(p * rate);
+          subPanel += p;
+          subRp += lineRp;
+          rowsHtml += `
+            <tr>
+              <td class="center">${rIdx === 0 ? grp.noUnit : ""}</td>
+              <td>${rIdx === 0 ? grp.unit : ""}</td>
+              <td>${rIdx === 0 ? grp.nopol : ""}</td>
+              <td>${rIdx === 0 ? grp.order : ""}</td>
+              <td class="center">${r.ITEM || (rIdx + 1)}</td>
+              <td class="editable-cell" contenteditable="true">${r.PEKERJAAN || ""}</td>
+              <td class="num editable-cell" contenteditable="true" data-col="panel">${p}</td>
+              <td class="num editable-cell" contenteditable="true" data-col="rate">${rate}</td>
+            </tr>
+          `;
+        });
+
+        rpCont.innerHTML += `
+          <table class="rp-unit-table">
+            <thead>
+              <tr>
+                <th>NO</th><th>UNIT</th><th>NO POLISI</th><th>ORDER</th><th>ITEM</th><th>PEKERJAAN</th><th>PANEL</th><th>HARGA JASA / PANEL (RP)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+              <tr class="rp-sub-row">
+                <td colspan="6" style="font-weight:700; text-align:center; background:#f1f5f9;">SUB TOTAL</td>
+                <td class="num rp-sub-panel" style="font-weight:700; background:#f1f5f9;">${fmtNum(subPanel)}</td>
+                <td class="num rp-sub-rp" style="font-weight:700; background:#f1f5f9;">${fmtNum(subRp)}</td>
+              </tr>
+            </tbody>
+          </table>
+        `;
+
+        invBody.innerHTML += `
+          <tr>
+            <td class="center">${gIdx + 1}</td>
+            <td>${grp.unit}</td>
+            <td>${grp.nopol}</td>
+            <td>${grp.order}</td>
+            <td class="num inv-row-panel">${fmtNum(subPanel)}</td>
+            <td class="num inv-row-rate">${fmtNum(grp.rows[0]?.HARGA_JASA_PER_PANEL || cfg.PANEL_RATE || 155000)}</td>
+            <td class="num inv-row-total">${fmtNum(subRp)}</td>
+          </tr>
+        `;
+      });
+
+      recalcPrintSheet();
+      togglePrintEditable();
+      togglePrintDocView();
+    }
+
+    function recalcPrintSheet() {
+      const pphRate = Number((APP_STATE.config && APP_STATE.config.PPH_RATE) || 0.02);
+      let grandPanel = 0;
+      let grandRp = 0;
+
+      const unitTables = document.querySelectorAll(".rp-unit-table");
+      const invRows = document.querySelectorAll("#invSummaryBody tr");
+
+      unitTables.forEach((tbl, idx) => {
+        let uPanel = 0;
+        let uRp = 0;
+        tbl.querySelectorAll("tbody tr:not(.rp-sub-row)").forEach(tr => {
+          const pCell = tr.querySelector('[data-col="panel"]');
+          const rCell = tr.querySelector('[data-col="rate"]');
+          const p = parseFloat(String(pCell?.textContent || "0").replace(/[^0-9.-]/g, "")) || 0;
+          const rate = parseFloat(String(rCell?.textContent || "0").replace(/[^0-9.-]/g, "")) || 0;
+          uPanel += p;
+          uRp += Math.round(p * rate);
+        });
+
+        const subPanelEl = tbl.querySelector(".rp-sub-panel");
+        const subRpEl = tbl.querySelector(".rp-sub-rp");
+        if (subPanelEl) subPanelEl.textContent = fmtNum(uPanel);
+        if (subRpEl) subRpEl.textContent = fmtNum(uRp);
+
+        grandPanel += uPanel;
+        grandRp += uRp;
+
+        if (invRows[idx]) {
+          const ip = invRows[idx].querySelector(".inv-row-panel");
+          const ir = invRows[idx].querySelector(".inv-row-rate");
+          const it = invRows[idx].querySelector(".inv-row-total");
+          const rateVal = parseFloat(String(ir?.textContent || "0").replace(/[^0-9.-]/g, "")) || 155000;
+          if (ip) ip.textContent = fmtNum(uPanel);
+          if (it) it.textContent = fmtNum(Math.round(uPanel * rateVal));
+        }
+      });
+
+      const pph = Math.round(grandRp * pphRate);
+      const net = grandRp - pph;
+
+      document.getElementById("rpGrandPanel").textContent = fmtNum(grandPanel);
+      document.getElementById("rpGrandRp").textContent = fmtNum(grandRp);
+      document.getElementById("rpPphVal").textContent = fmtNum(pph);
+      document.getElementById("rpNetVal").textContent = fmtNum(net);
+
+      document.getElementById("invJumlahTotal").textContent = fmtNum(grandRp);
+      document.getElementById("invPphTotal").textContent = fmtNum(pph);
+      document.getElementById("invNetTotal").textContent = fmtNum(net);
+      document.getElementById("invTopBayar").textContent = fmtRp(net);
+    }
+
+    function togglePrintEditable() {
+      const on = document.getElementById("printEditToggle").value === "on";
+      document.querySelectorAll(".print-sheet").forEach(box => {
+        box.classList.toggle("edit-mode-off", !on);
+        box.querySelectorAll('[contenteditable]').forEach(el => {
+          el.setAttribute("contenteditable", on ? "true" : "false");
+        });
+      });
+    }
+
+    function togglePrintDocView() {
+      const mode = document.getElementById("printDocType").value;
+      const boxRp = document.getElementById("printBoxRincian");
+      const boxInv = document.getElementById("printBoxInvoice");
+      boxRp.style.display = (mode === "both" || mode === "rincian") ? "block" : "none";
+      boxInv.style.display = (mode === "both" || mode === "invoice") ? "block" : "none";
+    }
+
+    async function savePrintOverrideToSheet() {
+      recalcPrintSheet();
+      const idTagihan = document.getElementById("printSelectTagihan").value;
+      await postAction("renderPrintOnly", { id_tagihan: idTagihan });
+    }
+
+    async function submitPeriode() {
+      await postAction("addPeriode", {
+        data: {
+          Jenis_Siklus: document.getElementById("perJenis").value,
+          Nama_Periode: document.getElementById("perNama").value.trim(),
+          Tanggal_Mulai: document.getElementById("perMulai").value,
+          Tanggal_Selesai: document.getElementById("perSelesai").value,
+          Status_Periode: document.getElementById("perStatus").value,
+          Keterangan: document.getElementById("perKet").value.trim()
+        }
+      });
+      document.getElementById("perNama").value = "";
+      document.getElementById("perKet").value = "";
+    }
+
+    function onSelectPegawaiGaji() {
+      const idx = document.getElementById("gajSelectPegawai").value;
+      if (idx === "") return;
+      const pg = (APP_STATE.pegawai || [])[Number(idx)];
+      if (!pg) return;
+      document.getElementById("gajNama").value = pg.Nama_Pegawai || "";
+      document.getElementById("gajSkema").value = pg.Skema_Gaji || "Bulanan";
+      document.getElementById("gajTarif").value = Number(pg.Tarif_Dasar_Rp || 0);
+      const sisaKasbon = Number(pg.Sisa_Kasbon_Aktif_Rp || 0);
+      document.getElementById("gajSisaKasbonHint").textContent = sisaKasbon > 0 ? `(Sisa kasbon: ${fmtRp(sisaKasbon)})` : "";
+      calcGajiPreview();
+    }
+
+    function calcGajiPreview() {
+      const vol = Number(document.getElementById("gajVol").value || 0);
+      const tarif = Number(document.getElementById("gajTarif").value || 0);
+      const bonus = Number(document.getElementById("gajBonus").value || 0);
+      const pot = Number(document.getElementById("gajPotKasbon").value || 0);
+      const bersih = Math.round(vol * tarif) + bonus - pot;
+      document.getElementById("gajBersihPreview").value = bersih.toLocaleString("id-ID");
+    }
+
+    async function submitGaji2Mingguan() {
+      await postAction("saveGaji2Mingguan", {
+        data: {
+          Periode_2_Mingguan: document.getElementById("gajPeriode").value.trim(),
+          Tanggal_Bayar: document.getElementById("gajTglBayar").value,
+          Nama_Karyawan: document.getElementById("gajNama").value.trim(),
+          Skema_Gaji: document.getElementById("gajSkema").value,
+          Hari_Hadir_Atau_Volume: Number(document.getElementById("gajVol").value || 0),
+          Tarif_Atau_Gaji_Periode_Rp: Number(document.getElementById("gajTarif").value || 0),
+          Lembur_Atau_Bonus_Rp: Number(document.getElementById("gajBonus").value || 0),
+          Potongan_Kasbon_Rp: Number(document.getElementById("gajPotKasbon").value || 0),
+          Status_Bayar: "Sudah Bayar"
+        }
+      });
+    }
+
+    async function submitKasbon() {
+      await postAction("saveKasbon", {
+        data: {
+          Tanggal: document.getElementById("ksbTgl").value,
+          Nama_Karyawan: document.getElementById("ksbNama").value.trim(),
+          Nominal_Kasbon_Rp: Number(document.getElementById("ksbNominal").value || 0),
+          Terpotong_Gaji_Rp: 0,
+          Status_Kasbon: "Aktif",
+          Keterangan: document.getElementById("ksbKet").value.trim()
+        }
+      });
+      document.getElementById("ksbNominal").value = "0";
+      document.getElementById("ksbKet").value = "";
+    }
+
+    async function submitPegawai() {
+      await postAction("savePegawai", {
+        data: {
+          Nama_Pegawai: document.getElementById("pegNama").value.trim(),
+          Skema_Gaji: document.getElementById("pegSkema").value,
+          Tarif_Dasar_Rp: Number(document.getElementById("pegTarif").value || 0),
+          Status_Aktif: "Aktif"
+        }
+      });
+      document.getElementById("pegNama").value = "";
+    }
+
+    function syncMutasiOptions() {
+      const pos = document.getElementById("kdtPos").value;
+      const sel = document.getElementById("kdtJenis");
+      if (pos === "Dana Talang (Uang Pribadi Cinda)") {
+        sel.innerHTML = `<option value="Talangan Masuk">Talangan Masuk</option><option value="Pengembalian Talang">Pengembalian Talang</option>`;
+      } else {
+        sel.innerHTML = `<option value="Masuk">Masuk</option><option value="Keluar">Keluar</option>`;
+      }
+    }
+
+    async function submitKasDaruratTalang() {
+      await postAction("saveKasDaruratTalang", {
+        data: {
+          Tanggal: document.getElementById("kdtTgl").value,
+          Pos_Dana: document.getElementById("kdtPos").value,
+          Jenis_Mutasi: document.getElementById("kdtJenis").value,
+          Nominal_Rp: Number(document.getElementById("kdtNominal").value || 0),
+          Pihak_Terkait: document.getElementById("kdtPihak").value.trim(),
+          Catatan_Kejadian_Atau_Keterangan: document.getElementById("kdtKet").value.trim(),
+          Status: "Tercatat"
+        }
+      });
+      document.getElementById("kdtNominal").value = "0";
+      document.getElementById("kdtKet").value = "";
+    }
+
+    async function submitBebanPasti() {
+      await postAction("saveBebanPasti", {
+        data: {
+          Bulan_Periode: document.getElementById("bebBulan").value.trim(),
+          Nama_Beban_Pasti: document.getElementById("bebNama").value.trim(),
+          Anggaran_Rp: Number(document.getElementById("bebAnggaran").value || 0),
+          Realisasi_Rp: Number(document.getElementById("bebRealisasi").value || 0),
+          Status: "Lunas"
+        }
+      });
+      document.getElementById("bebNama").value = "";
+    }
+
+    async function submitPengaturan() {
+      let rawBh = Number(document.getElementById("cfgBhPersen").value || 0);
+      if (rawBh > 1) rawBh = rawBh / 100;
+      await postAction("savePengaturan", {
+        updates: {
+          BH_PERSEN: rawBh,
+          BH_DASAR: document.getElementById("cfgBhDasar").value,
+          PANEL_RATE: Number(document.getElementById("cfgPanelRate").value || 155000)
+        }
+      });
+    }
+
+    // Inisialisasi saat halaman dibuka
+    const todayIso = new Date().toISOString().slice(0, 10);
+    ["tagTgl", "perMulai", "perSelesai", "gajTglBayar", "ksbTgl", "kdtTgl"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && !el.value) el.value = todayIso;
+    });
+    renderDraftItems();
+    loadState(false);
+  </script>
+</body>
+</html>
