@@ -3,18 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sistem Vendor CINDA - Buana Auto Body</title>
-  <!-- Library SheetJS untuk Download Excel (.xlsx) langsung dari Web -->
+  <title>Vendor Cinda — Buana Auto Body</title>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --primary: #1f4e78;
-      --primary-dark: #153654;
-      --accent: #2e7d32;
-      --bg: #f4f6f9;
+      --primary-dark: #13314c;
+      --accent: #1f7a3e;
+      --bg: #eef2f6;
       --card: #ffffff;
-      --border: #d9e1ec;
-      --text: #1e293b;
+      --border: #d8e1eb;
+      --text: #0f172a;
       --muted: #64748b;
       --warn: #b45309;
       --warn-bg: #fef3c7;
@@ -27,13 +26,84 @@
       font-family: "Segoe UI", Roboto, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.4;
+      line-height: 1.45;
     }
 
+    /* ================= LAYAR KUNCI PASSWORD ================= */
+    #lockScreen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(145deg, var(--primary-dark), var(--primary));
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .lock-card {
+      width: 100%;
+      max-width: 400px;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 24px 22px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
+    }
+    .lock-badge {
+      display: inline-block;
+      background: #e0ecff;
+      color: var(--primary-dark);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .lock-card h2 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      color: var(--primary-dark);
+    }
+    .lock-card p {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .lock-input-wrap {
+      position: relative;
+      margin-bottom: 12px;
+    }
+    .lock-input-wrap input {
+      width: 100%;
+      padding: 11px 44px 11px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 15px;
+    }
+    .toggle-eye {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lock-err {
+      color: var(--danger);
+      font-size: 12.5px;
+      font-weight: 600;
+      min-height: 18px;
+      margin-bottom: 8px;
+    }
+
+    /* ================= HEADER & NAVIGASI RESPONSIF ================= */
     .topbar {
       background: linear-gradient(135deg, var(--primary-dark), var(--primary));
       color: #fff;
-      padding: 14px 18px;
+      padding: 12px 16px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -42,44 +112,43 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      box-shadow: 0 2px 8px rgba(0,0,0,.12);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
     }
-    .topbar h1 { margin: 0; font-size: 17px; }
-    .topbar .sub { font-size: 12px; opacity: .9; }
+    .topbar h1 { margin: 0; font-size: 16px; font-weight: 700; }
+    .topbar .sub { font-size: 11.5px; opacity: 0.9; }
+    .top-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
-    .pin-box {
+    .container {
+      max-width: 1240px;
+      margin: 14px auto;
+      padding: 0 12px 44px;
+    }
+
+    .nav-tabs {
       display: flex;
-      align-items: center;
       gap: 8px;
-      background: rgba(255,255,255,.12);
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 12px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
     }
-    .pin-box input {
-      width: 82px;
-      padding: 5px 8px;
-      border-radius: 6px;
-      border: 1px solid rgba(255,255,255,.35);
-      background: #fff;
-      color: #0f172a;
-      font-weight: 600;
-    }
-
-    .container { max-width: 1240px; margin: 16px auto; padding: 0 14px 40px; }
-
-    .nav-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
     .nav-btn {
       background: var(--card);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 9px 13px;
-      border-radius: 8px;
+      padding: 9px 14px;
+      border-radius: 9px;
       cursor: pointer;
       font-size: 13px;
       font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
-    .nav-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .nav-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
 
     .panel { display: none; }
     .panel.active { display: block; }
@@ -87,28 +156,44 @@
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 16px;
       margin-bottom: 14px;
-      box-shadow: 0 1px 3px rgba(0,0,0,.04);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
     }
-    .card h2, .card h3 { margin: 0 0 10px; font-size: 15px; color: var(--primary); }
+    .card h2, .card h3 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      color: var(--primary-dark);
+    }
 
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
 
-    .kpi { border: 1px solid var(--border); border-radius: 9px; padding: 12px; background: #f8fafc; }
+    .kpi {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #f8fafc;
+      min-width: 0;
+    }
     .kpi .lbl { font-size: 12px; color: var(--muted); }
-    .kpi .val { font-size: 18px; font-weight: 700; margin-top: 4px; color: var(--primary-dark); }
-    .kpi .note { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .kpi .val {
+      font-size: 18px;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--primary-dark);
+      overflow-wrap: anywhere;
+    }
+    .kpi .note { font-size: 11px; color: var(--muted); margin-top: 3px; }
 
     label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #334155; }
     input, select {
       width: 100%;
       padding: 8px 10px;
       border: 1px solid #cbd5e1;
-      border-radius: 7px;
+      border-radius: 8px;
       font-size: 13px;
       font-family: inherit;
       background: #fff;
@@ -116,13 +201,14 @@
 
     .btn {
       padding: 8px 14px;
-      border-radius: 7px;
+      border-radius: 8px;
       border: 1px solid transparent;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
     }
     .btn-primary { background: var(--primary); color: #fff; }
@@ -134,8 +220,8 @@
 
     .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
-    .table-wrap { overflow-x: auto; margin-top: 10px; }
-    table.data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .table-wrap { overflow-x: auto; margin-top: 10px; -webkit-overflow-scrolling: touch; }
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 680px; }
     table.data-table th, table.data-table td {
       border: 1px solid #cbd5e1;
       padding: 7px 8px;
@@ -156,40 +242,39 @@
       background: #0f172a;
       color: #fff;
       padding: 10px 14px;
-      border-radius: 8px;
+      border-radius: 9px;
       font-size: 12.5px;
-      z-index: 50;
+      z-index: 60;
       display: none;
-      max-width: 360px;
+      max-width: 340px;
     }
     .status-bar.show { display: block; }
 
-    /* ================= DOKUMEN TERPISAH: RINCIAN & INVOICE (FIT A4) ================= */
+    /* ================= DOKUMEN RINCIAN & INVOICE ================= */
     .print-sheet {
       background: #fff;
       color: #000;
       padding: 16px;
       border: 1px solid #94a3b8;
-      border-radius: 6px;
+      border-radius: 8px;
       font-size: 11px;
       margin-top: 14px;
-      max-width: 790px;
+      max-width: 800px;
       margin-left: auto;
       margin-right: auto;
+      overflow-x: auto;
     }
     .print-sheet table {
       width: 100%;
+      min-width: 560px;
       border-collapse: collapse;
-      table-layout: fixed;
       margin-top: 6px;
       margin-bottom: 8px;
-      word-wrap: break-word;
     }
     .print-sheet th, .print-sheet td {
       border: 1px solid #111;
-      padding: 4px 5px;
+      padding: 4px 6px;
       font-size: 10.5px;
-      overflow-wrap: break-word;
     }
     .print-sheet th { background: #e2e8f0; text-align: center; }
     .editable-cell[contenteditable="true"] {
@@ -201,6 +286,15 @@
     .hidden-for-print { display: none !important; }
     #printReportView { display: none; }
 
+    /* ================= RESPONSIVE HP (<= 768px) ================= */
+    @media (max-width: 768px) {
+      .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .card { padding: 13px; border-radius: 10px; }
+      .kpi .val { font-size: 16px; }
+      .actions .btn { width: 100%; }
+      .topbar h1 { font-size: 14.5px; }
+    }
+
     @media print {
       @page { size: A4 portrait; margin: 8mm; }
       html, body {
@@ -210,9 +304,8 @@
         padding: 0 !important;
         background: #fff !important;
         color: #000 !important;
-        font-size: 9.5px !important;
       }
-      .topbar, .nav-tabs, .no-print, .status-bar, .hidden-for-print,
+      #lockScreen, .topbar, .nav-tabs, .no-print, .status-bar, .hidden-for-print,
       .form-grid, .actions, .input-card-only {
         display: none !important;
       }
@@ -220,32 +313,37 @@
       body.report-print-mode #printReportView { display: block !important; width: 100% !important; max-width: 100% !important; border: none !important; padding: 0 !important; }
       body:not(.report-print-mode) #printReportView { display: none !important; }
       .container { max-width: 100% !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
-      .card { border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 0 8px 0 !important; }
-      .print-sheet {
-        border: none !important;
-        border-radius: 0 !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        font-size: 9px !important;
-      }
-      .print-sheet th, .print-sheet td { padding: 2.5px 3px !important; font-size: 8.8px !important; }
+      .card { border: none !important; box-shadow: none !important; padding: 0 !important; }
+      .print-sheet { border: none !important; padding: 0 !important; width: 100% !important; max-width: 100% !important; }
+      .print-sheet table { min-width: 0 !important; }
       .editable-cell, .editable-cell[contenteditable="true"] { background: transparent !important; outline: none !important; }
-      table.data-table th, table.data-table td { padding: 4px 5px !important; font-size: 9px !important; }
     }
   </style>
 </head>
 <body>
+  <!-- LAYAR MASUK PASSWORD -->
+  <div id="lockScreen">
+    <div class="lock-card">
+      <div class="lock-badge">AKSES TERKUNCI</div>
+      <h2>Vendor Cinda — Buana Auto Body</h2>
+      <p>Masukkan password untuk membuka aplikasi administrasi, tagihan, dan laporan.</p>
+      <div class="lock-input-wrap">
+        <input type="password" id="loginPasswordInput" placeholder="Masukkan password" onkeydown="if(event.key==='Enter') unlockApp()" />
+        <button type="button" class="toggle-eye" onclick="toggleLoginPassVisibility()">Lihat</button>
+      </div>
+      <div id="lockErrorMsg" class="lock-err"></div>
+      <button type="button" class="btn btn-primary" style="width:100%;" onclick="unlockApp()">Masuk ke Aplikasi</button>
+    </div>
+  </div>
+
   <div class="topbar">
     <div>
       <h1>VENDOR CINDA — BUANA AUTO BODY</h1>
-      <div class="sub">Export Excel (.xlsx) Siap Cetak • Rincian &amp; Invoice Terpisah • Input Bertahap • Kas/Darurat/Talang</div>
+      <div class="sub">Export Excel (.xlsx) • Rincian &amp; Invoice Terpisah • Input Bertahap • Kas / Darurat / Talang</div>
     </div>
-    <div class="pin-box">
-      <span>PIN:</span>
-      <input type="password" id="pinInput" value="1234" placeholder="PIN" />
+    <div class="top-actions">
       <button class="btn btn-sm btn-outline" onclick="loadState(true)">Sync Data</button>
+      <button class="btn btn-sm btn-warn" onclick="lockApp()">Kunci Web</button>
     </div>
   </div>
 
@@ -384,7 +482,7 @@
       </div>
     </section>
 
-    <!-- 3. DATA RINCIAN & INVOICE (EXPORT EXCEL + CETAK TERPISAH) -->
+    <!-- 3. DATA RINCIAN & INVOICE -->
     <section id="panel-cetak" class="panel">
       <div class="card no-print">
         <h2>Export Excel (.xlsx) &amp; Cetak Terpisah (Rincian Pekerjaan / INVOICE)</h2>
@@ -418,7 +516,6 @@
         </div>
       </div>
 
-      <!-- DOKUMEN 1: DATA RINCIAN TAGIHAN PEKERJAAN VENDOR -->
       <div id="printBoxRincian" class="print-sheet">
         <div style="text-align:center; font-weight:700; font-size:12.5px; margin-bottom:6px;">
           DATA RINCIAN TAGIHAN PEKERJAAN VENDOR <span class="editable-cell" id="rpCliName" contenteditable="true">CV. CAHAYA GEMILANG JAYA (BUANA AUTO BODY)</span>
@@ -430,10 +527,6 @@
         <div id="rpUnitsContainer"></div>
 
         <table>
-          <colgroup>
-            <col style="width:5%;" /><col style="width:12%;" /><col style="width:14%;" /><col style="width:15%;" />
-            <col style="width:6%;" /><col style="width:24%;" /><col style="width:9%;" /><col style="width:15%;" />
-          </colgroup>
           <tbody>
             <tr>
               <td colspan="6" style="font-weight:700; text-align:center; background:#e2e8f0;">GRAND TOTAL</td>
@@ -451,7 +544,7 @@
           </tbody>
         </table>
 
-        <div style="display:flex; justify-content:space-around; text-align:center; margin-top:12px;">
+        <div style="display:flex; justify-content:space-around; text-align:center; margin-top:12px; gap:12px; flex-wrap:wrap;">
           <div>
             <div>Mengetahui</div>
             <div style="margin-top:26px;">( &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; )</div>
@@ -465,10 +558,9 @@
         </div>
       </div>
 
-      <!-- DOKUMEN 2: INVOICE -->
       <div id="printBoxInvoice" class="print-sheet">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
-          <div style="width:56%;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
+          <div>
             <div class="editable-cell" id="invVndAddr" contenteditable="true">JL Lewi Sisir Teluk Jambe Barat Karawang</div>
             <div>Telepon: <span class="editable-cell" id="invVndTelp" contenteditable="true">08212164018</span></div>
             <div style="margin-top:8px;"><strong>Kepada Yth.</strong></div>
@@ -476,7 +568,7 @@
             <div class="editable-cell" id="invCliAddr1" contenteditable="true">JI. Otto Iskandardinata No. 326 TWk</div>
             <div class="editable-cell" id="invCliAddr2" contenteditable="true">Sukamelang Kabupaten Subang, Jawa Barat 41211</div>
           </div>
-          <div style="width:42%; text-align:right;">
+          <div style="min-width:230px; text-align:right;">
             <div style="font-size:16px; font-weight:800;">INVOICE</div>
             <div><strong>No:</strong> <span class="editable-cell" id="invNo" contenteditable="true">INV/01</span></div>
             <div><strong>Tanggal:</strong> <span class="editable-cell" id="invTgl" contenteditable="true">01 December 2026</span></div>
@@ -488,10 +580,6 @@
         </div>
 
         <table>
-          <colgroup>
-            <col style="width:6%;" /><col style="width:14%;" /><col style="width:16%;" /><col style="width:18%;" />
-            <col style="width:12%;" /><col style="width:17%;" /><col style="width:17%;" />
-          </colgroup>
           <thead>
             <tr>
               <th>NO</th><th>UNIT</th><th>NO POLISI</th><th>ORDER</th>
@@ -501,16 +589,15 @@
           <tbody id="invSummaryBody"></tbody>
         </table>
 
-        <div style="display:flex; justify-content:space-between; gap:14px; margin-top:8px;">
-          <div style="width:52%;">
+        <div style="display:flex; justify-content:space-between; gap:14px; margin-top:8px; flex-wrap:wrap;">
+          <div>
             <div><strong>Pembayaran harap di Transfer Ke:</strong></div>
             <div>Bank: <strong class="editable-cell" id="invBank" contenteditable="true">Bank Central Asia</strong></div>
             <div>Atas Nama: <strong class="editable-cell" id="invAn" contenteditable="true">Cinda Asep Saepudin</strong></div>
             <div>No. Rek: <strong class="editable-cell" id="invRek" contenteditable="true">5800265543</strong></div>
           </div>
-          <div style="width:46%;">
+          <div style="min-width:250px;">
             <table>
-              <colgroup><col style="width:55%;" /><col style="width:45%;" /></colgroup>
               <tbody>
                 <tr><td style="font-weight:700;">Jumlah Total</td><td class="num" style="font-weight:700;" id="invJumlahTotal">0</td></tr>
                 <tr><td style="font-weight:700;">Pph 2%</td><td class="num" style="font-weight:700;" id="invPphTotal">0</td></tr>
@@ -684,20 +771,37 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxLu2j4zrCgBC2inJDdZPA1Cj4oVppLDIKentS1wNwtj6_SOWCm8jmgI-zBQy0Ic-l5/exec";
+    const REQUIRED_PASS = "webmiftahv1";
+    let SESSION_PASS = "";
 
     let APP_STATE = {
       config: {}, pegawai: [], periode: [], tagihan: [], items: [],
-      gaji: [], kasbon: [], beban: [], kasMutasi: [], bagiHasil: [],
+      gaji: [], kasbon: [], beban: [], kasMutasi: [],
       ringkasanSaldo: { kasSimpanan: 0, danaDarurat: 0, piutangTalangCinda: 0 },
       rekapKeuangan: { totalTagihanKotor: 0, totalPph: 0, totalBersihSetelahPph: 0, estimasiPorsiMiftahCinda: 0, bhPersen: 0.1 }
     };
     let DRAFT_ITEMS = [];
 
-    function fmtRp(n) { return "Rp " + Math.round(Number(n || 0)).toLocaleString("id-ID"); }
+    function safeNum(v, fallback = 0) {
+      if (typeof v === "number") return isFinite(v) ? v : fallback;
+      const cleaned = String(v === undefined || v === null ? "" : v)
+        .replace(/Rp/gi, "")
+        .replace(/\s+/g, "")
+        .replace(/\./g, "")
+        .replace(",", ".");
+      const n = parseFloat(cleaned);
+      return isFinite(n) ? n : fallback;
+    }
+
+    function fmtRp(n) {
+      return "Rp " + Math.round(safeNum(n, 0)).toLocaleString("id-ID");
+    }
+
     function fmtNum(n) {
-      const val = Number(n || 0);
+      const val = safeNum(n, 0);
       return Number.isInteger(val) ? val.toLocaleString("id-ID") : val.toLocaleString("id-ID", { maximumFractionDigits: 2 });
     }
+
     function fmtDateClean(val) {
       if (!val) return "";
       const d = new Date(val);
@@ -706,14 +810,43 @@
       }
       return String(val).replace(/T\d{2}:\d{2}:\d{2}(\.\d+)?Z?/i, "");
     }
+
     function notify(msg, isError = false) {
       const el = document.getElementById("statusBar");
       el.textContent = msg;
       el.style.background = isError ? "#991b1b" : "#0f172a";
       el.classList.add("show");
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 4200);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 4000);
     }
+
+    function toggleLoginPassVisibility() {
+      const inp = document.getElementById("loginPasswordInput");
+      inp.type = inp.type === "password" ? "text" : "password";
+    }
+
+    async function unlockApp() {
+      const pass = document.getElementById("loginPasswordInput").value.trim();
+      const errEl = document.getElementById("lockErrorMsg");
+      if (pass !== REQUIRED_PASS) {
+        errEl.textContent = "Password salah. Silakan masukkan password yang benar.";
+        return;
+      }
+      errEl.textContent = "";
+      SESSION_PASS = pass;
+      sessionStorage.setItem("vendor_cinda_auth", pass);
+      document.getElementById("lockScreen").style.display = "none";
+      await loadState(true);
+    }
+
+    function lockApp() {
+      SESSION_PASS = "";
+      sessionStorage.removeItem("vendor_cinda_auth");
+      document.getElementById("loginPasswordInput").value = "";
+      document.getElementById("lockErrorMsg").textContent = "";
+      document.getElementById("lockScreen").style.display = "flex";
+    }
+
     function switchTab(tabName, btnEl) {
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
@@ -738,12 +871,12 @@
     }
 
     async function postAction(action, extraBody = {}) {
-      const pin = document.getElementById("pinInput").value.trim();
-      notify("Menyimpan ke database...");
+      const activePass = SESSION_PASS || sessionStorage.getItem("vendor_cinda_auth") || REQUIRED_PASS;
+      notify("Menyimpan ke Google Sheets...");
       const res = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action, pin, ...extraBody })
+        body: JSON.stringify({ action, pin: activePass, password: activePass, ...extraBody })
       });
       const json = await res.json();
       if (!json.ok) throw new Error(json.error || "Aksi gagal.");
@@ -765,14 +898,14 @@
       document.getElementById("kpiKotor").textContent = fmtRp(r.totalTagihanKotor);
       document.getElementById("kpiPph").textContent = fmtRp(r.totalPph);
       document.getElementById("kpiBersih").textContent = fmtRp(r.totalBersihSetelahPph);
-      const pctDisplay = ((Number(r.bhPersen ?? cfg.BH_PERSEN ?? 0.1)) * 100).toFixed(1).replace(/\.0$/, "") + "%";
+      const pctDisplay = (safeNum(r.bhPersen ?? cfg.BH_PERSEN, 0.1) * 100).toFixed(1).replace(/\.0$/, "") + "%";
       document.getElementById("kpiBhPct").textContent = pctDisplay;
       document.getElementById("kpiBhNom").textContent = fmtRp(r.estimasiPorsiMiftahCinda);
 
-      if (cfg.PANEL_RATE) document.getElementById("itmHarga").value = cfg.PANEL_RATE;
+      if (cfg.PANEL_RATE) document.getElementById("itmHarga").value = safeNum(cfg.PANEL_RATE, 155000);
       if (cfg.BH_PERSEN !== undefined) document.getElementById("cfgBhPersen").value = cfg.BH_PERSEN;
       if (cfg.BH_DASAR) document.getElementById("cfgBhDasar").value = cfg.BH_DASAR;
-      if (cfg.PANEL_RATE) document.getElementById("cfgPanelRate").value = cfg.PANEL_RATE;
+      if (cfg.PANEL_RATE) document.getElementById("cfgPanelRate").value = safeNum(cfg.PANEL_RATE, 155000);
 
       const dlPerTag = document.getElementById("listPeriodeTagihan");
       const dlPerGaj = document.getElementById("listPeriodeGaji");
@@ -805,6 +938,8 @@
       selPrint.innerHTML = "";
       (APP_STATE.tagihan || []).forEach(t => {
         const badgeClass = String(t.Status_Input).toLowerCase() === "final" ? "badge-final" : "badge-draft";
+        const bersihAman = safeNum(t.Nilai_Bersih_Setelah_PPh_Rp, 0);
+        const panelAman = safeNum(t.Total_Panel, 0);
         tBody.innerHTML += `
           <tr>
             <td>${t.ID_Tagihan || ""}</td>
@@ -813,8 +948,8 @@
             <td>${t.Periode_Tagihan || ""}</td>
             <td>${t.Siklus_Tagihan || ""}</td>
             <td><span class="badge ${badgeClass}">${t.Status_Input || "Draft"}</span></td>
-            <td class="num">${fmtNum(t.Total_Panel)}</td>
-            <td class="num">${fmtRp(t.Nilai_Bersih_Setelah_PPh_Rp)}</td>
+            <td class="num">${fmtNum(panelAman)}</td>
+            <td class="num">${fmtRp(bersihAman)}</td>
             <td>${t.Status_Cair || "Belum Cair"}</td>
             <td class="center no-print">
               <button class="btn btn-sm btn-outline" onclick="loadTagihanForEdit('${t.ID_Tagihan}')">Muat</button>
@@ -838,8 +973,8 @@
       const gBody = document.getElementById("gajiListBody");
       gBody.innerHTML = "";
       (APP_STATE.gaji || []).forEach(g => {
-        const kotor = Math.round(Number(g.Hari_Hadir_Atau_Volume || 0) * Number(g.Tarif_Atau_Gaji_Periode_Rp || 0)) + Number(g.Lembur_Atau_Bonus_Rp || 0);
-        const pot = Number(g.Potongan_Kasbon_Rp || 0);
+        const kotor = Math.round(safeNum(g.Hari_Hadir_Atau_Volume, 0) * safeNum(g.Tarif_Atau_Gaji_Periode_Rp, 0)) + safeNum(g.Lembur_Atau_Bonus_Rp, 0);
+        const pot = safeNum(g.Potongan_Kasbon_Rp, 0);
         gBody.innerHTML += `<tr><td>${g.Periode_2_Mingguan || ""}</td><td>${g.Nama_Karyawan || ""}</td><td>${g.Skema_Gaji || ""}</td><td class="num">${fmtNum(g.Hari_Hadir_Atau_Volume)}</td><td class="num">${fmtRp(g.Tarif_Atau_Gaji_Periode_Rp)}</td><td class="num">${fmtRp(kotor)}</td><td class="num">${fmtRp(pot)}</td><td class="num"><strong>${fmtRp(kotor - pot)}</strong></td></tr>`;
       });
 
@@ -853,10 +988,9 @@
       calcGajiPreview();
     }
 
-    /* ================= EXPORT EXCEL (.XLSX) 2 SHEET SIAP PRINT ================= */
     function exportToExcelXlsx() {
       if (typeof XLSX === "undefined") {
-        notify("Library Excel belum termuat, pastikan internet aktif.", true);
+        notify("Library Excel belum termuat.", true);
         return;
       }
       recalcPrintSheet();
@@ -865,11 +999,9 @@
       const items = (APP_STATE.items || []).filter(it => String(it.ID_Tagihan) === String(idTagihan));
       const cfg = APP_STATE.config || {};
       const tglStr = fmtDateClean(h.Tanggal_Tagihan);
-      const pphRate = Number(cfg.PPH_RATE || 0.02);
+      const pphRate = safeNum(cfg.PPH_RATE, 0.02);
 
       const wb = XLSX.utils.book_new();
-
-      // --- SHEET 1: RINCIAN PEKERJAAN ---
       const ws1Data = [
         [`DATA RINCIAN TAGIHAN PEKERJAAN VENDOR ${cfg.CLI_NAME || "CV. CAHAYA GEMILANG JAYA (BUANA AUTO BODY)"}`],
         ["NAMA VENDOR", cfg.VND_NAME || "CINDA"],
@@ -891,27 +1023,17 @@
 
       let grandPanel = 0;
       let grandRp = 0;
-
       groups.forEach(grp => {
         ws1Data.push(["NO", "UNIT", "NO POLISI", "ORDER", "ITEM", "PEKERJAAN", "PANEL", "HARGA JASA / PANEL (RP)"]);
         let subPanel = 0;
         let subRp = 0;
         grp.rows.forEach((r, idx) => {
-          const p = Number(r.PANEL || 0);
-          const rate = Number(r.HARGA_JASA_PER_PANEL || cfg.PANEL_RATE || 155000);
+          const p = safeNum(r.PANEL, 0);
+          const rate = safeNum(r.HARGA_JASA_PER_PANEL, cfg.PANEL_RATE || 155000);
           const lineRp = Math.round(p * rate);
           subPanel += p;
           subRp += lineRp;
-          ws1Data.push([
-            idx === 0 ? grp.noUnit : "",
-            idx === 0 ? grp.unit : "",
-            idx === 0 ? grp.nopol : "",
-            idx === 0 ? grp.order : "",
-            r.ITEM || (idx + 1),
-            r.PEKERJAAN || "",
-            p,
-            lineRp
-          ]);
+          ws1Data.push([idx === 0 ? grp.noUnit : "", idx === 0 ? grp.unit : "", idx === 0 ? grp.nopol : "", idx === 0 ? grp.order : "", r.ITEM || (idx + 1), r.PEKERJAAN || "", p, lineRp]);
         });
         ws1Data.push(["", "", "", "", "", "SUB TOTAL", subPanel, subRp]);
         ws1Data.push([]);
@@ -921,25 +1043,15 @@
 
       const pphVal = Math.round(grandRp * pphRate);
       const netVal = grandRp - pphVal;
-
       ws1Data.push(["", "", "", "", "", "GRAND TOTAL", grandPanel, grandRp]);
       ws1Data.push(["", "", "", "", "", "POTONGAN PPh 2%", "", pphVal]);
       ws1Data.push(["", "", "", "", "", "TOTAL TAGIHAN SETELAH PPh", "", netVal]);
-      ws1Data.push([]);
-      ws1Data.push(["", "Mengetahui", "", "", "", "Disetujui / Penanggung Jawab"]);
-      ws1Data.push([]);
-      ws1Data.push([]);
-      ws1Data.push(["", `${cfg.PIC_LAP || "Ahmad Miftahul Ilmi"} / Kordinator Lapangan`, "", "", "", `${cfg.PIC_BKL || "Ridwan Budiman"} / Kepala Bengkel`]);
 
       const ws1 = XLSX.utils.aoa_to_sheet(ws1Data);
-      ws1["!cols"] = [
-        { wch: 6 }, { wch: 14 }, { wch: 16 }, { wch: 18 },
-        { wch: 8 }, { wch: 32 }, { wch: 10 }, { wch: 22 }
-      ];
+      ws1["!cols"] = [{ wch: 6 }, { wch: 14 }, { wch: 16 }, { wch: 18 }, { wch: 8 }, { wch: 32 }, { wch: 10 }, { wch: 22 }];
       ws1["!pageSetup"] = { paperSize: 9, orientation: "portrait", fitToWidth: 1, fitToHeight: 0 };
       XLSX.utils.book_append_sheet(wb, ws1, "Rincian_Pekerjaan");
 
-      // --- SHEET 2: INVOICE ---
       const ws2Data = [
         [cfg.VND_ADDR || "JL Lewi Sisir Teluk Jambe Barat Karawang", "", "", "", "", "INVOICE"],
         [`Telepon: ${cfg.VND_TELP || "08212164018"}`, "", "", "", "", "No:", h.No_Invoice || "INV/01"],
@@ -951,36 +1063,25 @@
         [],
         ["NO", "UNIT", "NO POLISI", "ORDER", "JUMLAH PANEL", "HARGA JASA / PANEL (RP)", "TOTAL"]
       ];
-
       groups.forEach((grp, idx) => {
         let subPanel = 0;
         let subRp = 0;
         grp.rows.forEach(r => {
-          const p = Number(r.PANEL || 0);
-          const rate = Number(r.HARGA_JASA_PER_PANEL || cfg.PANEL_RATE || 155000);
+          const p = safeNum(r.PANEL, 0);
+          const rate = safeNum(r.HARGA_JASA_PER_PANEL, cfg.PANEL_RATE || 155000);
           subPanel += p;
           subRp += Math.round(p * rate);
         });
-        const unitRate = Number(grp.rows[0]?.HARGA_JASA_PER_PANEL || cfg.PANEL_RATE || 155000);
-        ws2Data.push([idx + 1, grp.unit, grp.nopol, grp.order, subPanel, unitRate, subRp]);
+        ws2Data.push([idx + 1, grp.unit, grp.nopol, grp.order, subPanel, safeNum(grp.rows[0]?.HARGA_JASA_PER_PANEL, cfg.PANEL_RATE || 155000), subRp]);
       });
-
       ws2Data.push([]);
       ws2Data.push(["Pembayaran harap di Transfer Ke:", "", "", "", "", "Jumlah Total", grandRp]);
       ws2Data.push([`Bank: ${cfg.VND_BANK || "Bank Central Asia"}`, "", "", "", "", "Pph 2%", pphVal]);
       ws2Data.push([`Atas Nama: ${cfg.VND_DIR || "Cinda Asep Saepudin"}`, "", "", "", "", "Total", netVal]);
       ws2Data.push([`No. Rek: ${cfg.VND_REK || "5800265543"}`, "", "", "", "", "TERIMA KASIH"]);
-      ws2Data.push(["", "", "", "", "", "[ Meterai Tempel 10000 & Tanda Tangan ]"]);
-      ws2Data.push([]);
-      ws2Data.push([]);
-      ws2Data.push(["", "", "", "", "", (cfg.VND_DIR || "CINDA ASEP SAEPUDIN").toUpperCase()]);
-      ws2Data.push(["", "", "", "", "", "DIREKTUR"]);
 
       const ws2 = XLSX.utils.aoa_to_sheet(ws2Data);
-      ws2["!cols"] = [
-        { wch: 6 }, { wch: 15 }, { wch: 16 }, { wch: 20 },
-        { wch: 15 }, { wch: 22 }, { wch: 18 }
-      ];
+      ws2["!cols"] = [{ wch: 6 }, { wch: 15 }, { wch: 16 }, { wch: 20 }, { wch: 15 }, { wch: 22 }, { wch: 18 }];
       ws2["!pageSetup"] = { paperSize: 9, orientation: "portrait", fitToWidth: 1, fitToHeight: 1 };
       XLSX.utils.book_append_sheet(wb, ws2, "INVOICE");
 
@@ -1009,8 +1110,8 @@
       } else if (sectionKey === "gaji") {
         html += `<table><thead><tr><th>Periode</th><th>Nama Karyawan</th><th>Skema</th><th class="num">Vol</th><th class="num">Tarif</th><th class="num">Kotor</th><th class="num">Pot. Kasbon</th><th class="num">Gaji Bersih</th></tr></thead><tbody>`;
         (APP_STATE.gaji || []).forEach(g => {
-          const kotor = Math.round(Number(g.Hari_Hadir_Atau_Volume || 0) * Number(g.Tarif_Atau_Gaji_Periode_Rp || 0)) + Number(g.Lembur_Atau_Bonus_Rp || 0);
-          const pot = Number(g.Potongan_Kasbon_Rp || 0);
+          const kotor = Math.round(safeNum(g.Hari_Hadir_Atau_Volume, 0) * safeNum(g.Tarif_Atau_Gaji_Periode_Rp, 0)) + safeNum(g.Lembur_Atau_Bonus_Rp, 0);
+          const pot = safeNum(g.Potongan_Kasbon_Rp, 0);
           html += `<tr><td>${g.Periode_2_Mingguan || ""}</td><td>${g.Nama_Karyawan || ""}</td><td>${g.Skema_Gaji || ""}</td><td class="num">${fmtNum(g.Hari_Hadir_Atau_Volume)}</td><td class="num">${fmtRp(g.Tarif_Atau_Gaji_Periode_Rp)}</td><td class="num">${fmtRp(kotor)}</td><td class="num">${fmtRp(pot)}</td><td class="num">${fmtRp(kotor - pot)}</td></tr>`;
         });
         html += `</tbody></table>`;
@@ -1029,7 +1130,7 @@
       } else if (sectionKey === "tagihan") {
         html += `<table><thead><tr><th>Unit</th><th>Kendaraan</th><th>No Polisi</th><th>Order</th><th>Item</th><th>Pekerjaan</th><th class="num">Panel</th><th class="num">Subtotal</th></tr></thead><tbody>`;
         DRAFT_ITEMS.forEach(it => {
-          const sub = Math.round(Number(it.PANEL || 0) * Number(it.HARGA_JASA_PER_PANEL || 0));
+          const sub = Math.round(safeNum(it.PANEL, 0) * safeNum(it.HARGA_JASA_PER_PANEL, 0));
           html += `<tr><td class="center">${it.No_Unit}</td><td>${it.UNIT}</td><td>${it.NO_POLISI}</td><td>${it.ORDER}</td><td class="center">${it.ITEM}</td><td>${it.PEKERJAAN}</td><td class="num">${fmtNum(it.PANEL)}</td><td class="num">${fmtRp(sub)}</td></tr>`;
         });
         html += `</tbody></table>`;
@@ -1042,22 +1143,22 @@
     }
 
     function previewItemSub() {
-      const panel = Number(document.getElementById("itmPanel").value || 0);
-      const harga = Number(document.getElementById("itmHarga").value || 0);
+      const panel = safeNum(document.getElementById("itmPanel").value, 0);
+      const harga = safeNum(document.getElementById("itmHarga").value, 0);
       document.getElementById("itmSubPreview").value = Math.round(panel * harga).toLocaleString("id-ID");
     }
 
     function addDraftItemRow() {
       const item = {
         ID_Detail: "ITM-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
-        No_Unit: Number(document.getElementById("itmNoUnit").value || 1),
+        No_Unit: safeNum(document.getElementById("itmNoUnit").value, 1),
         UNIT: document.getElementById("itmUnit").value.trim().toUpperCase(),
         NO_POLISI: document.getElementById("itmNopol").value.trim().toUpperCase(),
         ORDER: document.getElementById("itmOrder").value.trim().toUpperCase(),
-        ITEM: Number(document.getElementById("itmNoItem").value || 1),
+        ITEM: safeNum(document.getElementById("itmNoItem").value, 1),
         PEKERJAAN: document.getElementById("itmKerjaan").value.trim().toUpperCase(),
-        PANEL: Number(document.getElementById("itmPanel").value || 0),
-        HARGA_JASA_PER_PANEL: Number(document.getElementById("itmHarga").value || 155000)
+        PANEL: safeNum(document.getElementById("itmPanel").value, 0),
+        HARGA_JASA_PER_PANEL: safeNum(document.getElementById("itmHarga").value, 155000)
       };
       if (!item.UNIT && !item.PEKERJAAN) {
         notify("Isi minimal UNIT atau PEKERJAAN terlebih dahulu.", true);
@@ -1080,12 +1181,12 @@
       let totPanel = 0;
       let totKotor = 0;
       DRAFT_ITEMS.forEach((it, idx) => {
-        const sub = Math.round(Number(it.PANEL || 0) * Number(it.HARGA_JASA_PER_PANEL || 0));
-        totPanel += Number(it.PANEL || 0);
+        const sub = Math.round(safeNum(it.PANEL, 0) * safeNum(it.HARGA_JASA_PER_PANEL, 0));
+        totPanel += safeNum(it.PANEL, 0);
         totKotor += sub;
         tbody.innerHTML += `<tr><td class="center">${it.No_Unit}</td><td>${it.UNIT}</td><td>${it.NO_POLISI}</td><td>${it.ORDER}</td><td class="center">${it.ITEM}</td><td>${it.PEKERJAAN}</td><td class="num">${fmtNum(it.PANEL)}</td><td class="num">${fmtRp(it.HARGA_JASA_PER_PANEL)}</td><td class="num">${fmtRp(sub)}</td><td class="center no-print"><button class="btn btn-sm btn-danger" onclick="removeDraftItem(${idx})">Hapus</button></td></tr>`;
       });
-      const pphRate = Number((APP_STATE.config && APP_STATE.config.PPH_RATE) || 0.02);
+      const pphRate = safeNum(APP_STATE.config && APP_STATE.config.PPH_RATE, 0.02);
       const pph = Math.round(totKotor * pphRate);
       document.getElementById("sumPanelDraft").textContent = fmtNum(totPanel);
       document.getElementById("sumKotorDraft").textContent = fmtRp(totKotor);
@@ -1103,10 +1204,10 @@
       document.getElementById("tagStatusInput").value = h.Status_Input || "Draft";
       document.getElementById("tagKet").value = h.Keterangan || "";
       DRAFT_ITEMS = (APP_STATE.items || []).filter(it => String(it.ID_Tagihan) === String(idTagihan)).map(it => ({
-        ID_Detail: it.ID_Detail, No_Unit: Number(it.No_Unit || 1), UNIT: it.UNIT || "",
-        NO_POLISI: it.NO_POLISI || "", ORDER: it.ORDER || "", ITEM: Number(it.ITEM || 1),
-        PEKERJAAN: it.PEKERJAAN || "", PANEL: Number(it.PANEL || 0),
-        HARGA_JASA_PER_PANEL: Number(it.HARGA_JASA_PER_PANEL || 155000)
+        ID_Detail: it.ID_Detail, No_Unit: safeNum(it.No_Unit, 1), UNIT: it.UNIT || "",
+        NO_POLISI: it.NO_POLISI || "", ORDER: it.ORDER || "", ITEM: safeNum(it.ITEM, 1),
+        PEKERJAAN: it.PEKERJAAN || "", PANEL: safeNum(it.PANEL, 0),
+        HARGA_JASA_PER_PANEL: safeNum(it.HARGA_JASA_PER_PANEL, 155000)
       }));
       renderDraftItems();
       switchTab("tagihan", document.querySelector('.nav-btn[data-tab="tagihan"]'));
@@ -1121,10 +1222,9 @@
         Periode_Tagihan: document.getElementById("tagPeriode").value.trim(),
         Siklus_Tagihan: document.getElementById("tagSiklus").value,
         Status_Input: document.getElementById("tagStatusInput").value,
-        Keterangan: document.getElementById("tagKet").value.trim(),
-        replaceItems: true
+        Keterangan: document.getElementById("tagKet").value.trim()
       };
-      await postAction("saveTagihanCicilan", { header, items: DRAFT_ITEMS, renderPrint: goPrint });
+      await postAction("saveTagihanCicilan", { header, items: DRAFT_ITEMS });
       if (goPrint) {
         document.getElementById("printSelectTagihan").value = header.ID_Tagihan;
         switchTab("cetak", document.querySelector('.nav-btn[data-tab="cetak"]'));
@@ -1186,8 +1286,8 @@
         let subRp = 0;
         let rowsHtml = "";
         grp.rows.forEach((r, rIdx) => {
-          const p = Number(r.PANEL || 0);
-          const rate = Number(r.HARGA_JASA_PER_PANEL || cfg.PANEL_RATE || 155000);
+          const p = safeNum(r.PANEL, 0);
+          const rate = safeNum(r.HARGA_JASA_PER_PANEL, cfg.PANEL_RATE || 155000);
           const lineRp = Math.round(p * rate);
           subPanel += p;
           subRp += lineRp;
@@ -1196,10 +1296,6 @@
 
         rpCont.innerHTML += `
           <table class="rp-unit-table">
-            <colgroup>
-              <col style="width:5%;" /><col style="width:12%;" /><col style="width:14%;" /><col style="width:15%;" />
-              <col style="width:6%;" /><col style="width:24%;" /><col style="width:9%;" /><col style="width:15%;" />
-            </colgroup>
             <thead><tr><th>NO</th><th>UNIT</th><th>NO POLISI</th><th>ORDER</th><th>ITEM</th><th>PEKERJAAN</th><th>PANEL</th><th>HARGA JASA / PANEL</th></tr></thead>
             <tbody>
               ${rowsHtml}
@@ -1212,7 +1308,7 @@
           </table>
         `;
 
-        invBody.innerHTML += `<tr><td class="center">${gIdx + 1}</td><td>${grp.unit}</td><td>${grp.nopol}</td><td>${grp.order}</td><td class="num inv-row-panel">${fmtNum(subPanel)}</td><td class="num inv-row-rate">${fmtNum(grp.rows[0]?.HARGA_JASA_PER_PANEL || cfg.PANEL_RATE || 155000)}</td><td class="num inv-row-total">${fmtNum(subRp)}</td></tr>`;
+        invBody.innerHTML += `<tr><td class="center">${gIdx + 1}</td><td>${grp.unit}</td><td>${grp.nopol}</td><td>${grp.order}</td><td class="num inv-row-panel">${fmtNum(subPanel)}</td><td class="num inv-row-rate">${fmtNum(safeNum(grp.rows[0]?.HARGA_JASA_PER_PANEL, cfg.PANEL_RATE || 155000))}</td><td class="num inv-row-total">${fmtNum(subRp)}</td></tr>`;
       });
 
       recalcPrintSheet();
@@ -1221,7 +1317,7 @@
     }
 
     function recalcPrintSheet() {
-      const pphRate = Number((APP_STATE.config && APP_STATE.config.PPH_RATE) || 0.02);
+      const pphRate = safeNum(APP_STATE.config && APP_STATE.config.PPH_RATE, 0.02);
       let grandPanel = 0;
       let grandRp = 0;
       const unitTables = document.querySelectorAll(".rp-unit-table");
@@ -1231,8 +1327,8 @@
         let uPanel = 0;
         let uRp = 0;
         tbl.querySelectorAll("tbody tr:not(.rp-sub-row)").forEach(tr => {
-          const p = parseFloat(String(tr.querySelector('[data-col="panel"]')?.textContent || "0").replace(/[^0-9.-]/g, "")) || 0;
-          const rate = parseFloat(String(tr.querySelector('[data-col="rate"]')?.textContent || "0").replace(/[^0-9.-]/g, "")) || 0;
+          const p = safeNum(tr.querySelector('[data-col="panel"]')?.textContent, 0);
+          const rate = safeNum(tr.querySelector('[data-col="rate"]')?.textContent, 0);
           uPanel += p;
           uRp += Math.round(p * rate);
         });
@@ -1242,7 +1338,7 @@
         grandRp += uRp;
 
         if (invRows[idx]) {
-          const rateVal = parseFloat(String(invRows[idx].querySelector(".inv-row-rate")?.textContent || "0").replace(/[^0-9.-]/g, "")) || 155000;
+          const rateVal = safeNum(invRows[idx].querySelector(".inv-row-rate")?.textContent, 155000);
           invRows[idx].querySelector(".inv-row-panel").textContent = fmtNum(uPanel);
           invRows[idx].querySelector(".inv-row-total").textContent = fmtNum(Math.round(uPanel * rateVal));
         }
@@ -1305,17 +1401,17 @@
       if (!pg) return;
       document.getElementById("gajNama").value = pg.Nama_Pegawai || "";
       document.getElementById("gajSkema").value = pg.Skema_Gaji || "Bulanan";
-      document.getElementById("gajTarif").value = Number(pg.Tarif_Dasar_Rp || 0);
-      const sisaKasbon = Number(pg.Sisa_Kasbon_Aktif_Rp || 0);
+      document.getElementById("gajTarif").value = safeNum(pg.Tarif_Dasar_Rp, 0);
+      const sisaKasbon = safeNum(pg.Sisa_Kasbon_Aktif_Rp, 0);
       document.getElementById("gajSisaKasbonHint").textContent = sisaKasbon > 0 ? `(Sisa kasbon: ${fmtRp(sisaKasbon)})` : "";
       calcGajiPreview();
     }
 
     function calcGajiPreview() {
-      const vol = Number(document.getElementById("gajVol").value || 0);
-      const tarif = Number(document.getElementById("gajTarif").value || 0);
-      const bonus = Number(document.getElementById("gajBonus").value || 0);
-      const pot = Number(document.getElementById("gajPotKasbon").value || 0);
+      const vol = safeNum(document.getElementById("gajVol").value, 0);
+      const tarif = safeNum(document.getElementById("gajTarif").value, 0);
+      const bonus = safeNum(document.getElementById("gajBonus").value, 0);
+      const pot = safeNum(document.getElementById("gajPotKasbon").value, 0);
       document.getElementById("gajBersihPreview").value = (Math.round(vol * tarif) + bonus - pot).toLocaleString("id-ID");
     }
 
@@ -1326,10 +1422,10 @@
           Tanggal_Bayar: document.getElementById("gajTglBayar").value,
           Nama_Karyawan: document.getElementById("gajNama").value.trim(),
           Skema_Gaji: document.getElementById("gajSkema").value,
-          Hari_Hadir_Atau_Volume: Number(document.getElementById("gajVol").value || 0),
-          Tarif_Atau_Gaji_Periode_Rp: Number(document.getElementById("gajTarif").value || 0),
-          Lembur_Atau_Bonus_Rp: Number(document.getElementById("gajBonus").value || 0),
-          Potongan_Kasbon_Rp: Number(document.getElementById("gajPotKasbon").value || 0),
+          Hari_Hadir_Atau_Volume: safeNum(document.getElementById("gajVol").value, 0),
+          Tarif_Atau_Gaji_Periode_Rp: safeNum(document.getElementById("gajTarif").value, 0),
+          Lembur_Atau_Bonus_Rp: safeNum(document.getElementById("gajBonus").value, 0),
+          Potongan_Kasbon_Rp: safeNum(document.getElementById("gajPotKasbon").value, 0),
           Status_Bayar: "Sudah Bayar"
         }
       });
@@ -1340,7 +1436,7 @@
         data: {
           Tanggal: document.getElementById("ksbTgl").value,
           Nama_Karyawan: document.getElementById("ksbNama").value.trim(),
-          Nominal_Kasbon_Rp: Number(document.getElementById("ksbNominal").value || 0),
+          Nominal_Kasbon_Rp: safeNum(document.getElementById("ksbNominal").value, 0),
           Terpotong_Gaji_Rp: 0,
           Status_Kasbon: "Aktif",
           Keterangan: document.getElementById("ksbKet").value.trim()
@@ -1355,7 +1451,7 @@
         data: {
           Nama_Pegawai: document.getElementById("pegNama").value.trim(),
           Skema_Gaji: document.getElementById("pegSkema").value,
-          Tarif_Dasar_Rp: Number(document.getElementById("pegTarif").value || 0),
+          Tarif_Dasar_Rp: safeNum(document.getElementById("pegTarif").value, 0),
           Status_Aktif: "Aktif"
         }
       });
@@ -1376,7 +1472,7 @@
           Tanggal: document.getElementById("kdtTgl").value,
           Pos_Dana: document.getElementById("kdtPos").value,
           Jenis_Mutasi: document.getElementById("kdtJenis").value,
-          Nominal_Rp: Number(document.getElementById("kdtNominal").value || 0),
+          Nominal_Rp: safeNum(document.getElementById("kdtNominal").value, 0),
           Pihak_Terkait: document.getElementById("kdtPihak").value.trim(),
           Catatan_Kejadian_Atau_Keterangan: document.getElementById("kdtKet").value.trim(),
           Status: "Tercatat"
@@ -1391,8 +1487,8 @@
         data: {
           Bulan_Periode: document.getElementById("bebBulan").value.trim(),
           Nama_Beban_Pasti: document.getElementById("bebNama").value.trim(),
-          Anggaran_Rp: Number(document.getElementById("bebAnggaran").value || 0),
-          Realisasi_Rp: Number(document.getElementById("bebRealisasi").value || 0),
+          Anggaran_Rp: safeNum(document.getElementById("bebAnggaran").value, 0),
+          Realisasi_Rp: safeNum(document.getElementById("bebRealisasi").value, 0),
           Status: "Lunas"
         }
       });
@@ -1400,13 +1496,13 @@
     }
 
     async function submitPengaturan() {
-      let rawBh = Number(document.getElementById("cfgBhPersen").value || 0);
+      let rawBh = safeNum(document.getElementById("cfgBhPersen").value, 0);
       if (rawBh > 1) rawBh = rawBh / 100;
       await postAction("savePengaturan", {
         updates: {
           BH_PERSEN: rawBh,
           BH_DASAR: document.getElementById("cfgBhDasar").value,
-          PANEL_RATE: Number(document.getElementById("cfgPanelRate").value || 155000)
+          PANEL_RATE: safeNum(document.getElementById("cfgPanelRate").value, 155000)
         }
       });
     }
@@ -1417,7 +1513,13 @@
       if (el && !el.value) el.value = todayIso;
     });
     renderDraftItems();
-    loadState(false);
+
+    const savedPass = sessionStorage.getItem("vendor_cinda_auth");
+    if (savedPass === REQUIRED_PASS) {
+      SESSION_PASS = savedPass;
+      document.getElementById("lockScreen").style.display = "none";
+      loadState(false);
+    }
   </script>
 </body>
 </html>
